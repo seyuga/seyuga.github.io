@@ -30,6 +30,7 @@ struct Tab {
     content: gtk::Box,
     gutter: gtk::Revealer,
     gutter_draw: gtk::DrawingArea,
+    outline: gtk::DrawingArea,
     zoom: Cell<i32>,
     view: gtk::TextView,
     label: gtk::Label,
@@ -78,6 +79,7 @@ impl Tab {
             content,
             gutter,
             gutter_draw,
+            outline: gtk::DrawingArea::new(),
             zoom: Cell::new(100),
             view,
             label,
@@ -389,6 +391,9 @@ impl Workspace {
             glib::idle_add_local_once(move || {
                 if let Some(state) = weak.upgrade() {
                     state.search_info.set_text("");
+                    for tab in state.tabs.borrow().iter() {
+                        tab.outline.queue_draw();
+                    }
                     state.refresh();
                 }
             });
@@ -447,7 +452,49 @@ impl Workspace {
                 state.close_tab(tab);
             }
         });
-        let index = self.notebook.append_page(&tab.content, Some(&tab_label));
+        tab_label.set_margin_start(14);
+        tab_label.set_margin_end(14);
+        let overlay = gtk::Overlay::new();
+        overlay.set_child(Some(&tab_label));
+        tab.outline.set_can_target(false);
+        tab.outline.set_hexpand(true);
+        tab.outline.set_vexpand(true);
+        overlay.add_overlay(&tab.outline);
+        let weak_state = Rc::downgrade(self);
+        let weak_tab = Rc::downgrade(&tab);
+        tab.outline.set_draw_func(move |area, context, width, height| {
+            let (Some(state), Some(tab)) = (weak_state.upgrade(), weak_tab.upgrade()) else {
+                return;
+            };
+            if !state.current().is_some_and(|active| Rc::ptr_eq(&active, &tab)) {
+                return;
+            }
+            let ink = area.color();
+            let w = f64::from(width);
+            let h = f64::from(height);
+            if w < 32.0 || h < 12.0 {
+                return;
+            }
+            context.set_line_width(1.0);
+            let edge = (ink.red() as f64, ink.green() as f64, ink.blue() as f64);
+            let gradient = gtk::cairo::LinearGradient::new(0.0, 0.0, w, 0.0);
+            gradient.add_color_stop_rgba(0.0, edge.0, edge.1, edge.2, 0.15);
+            gradient.add_color_stop_rgba((8.0 / w).min(0.5), 0.749, 0.502, 0.502, 0.9);
+            gradient.add_color_stop_rgba(1.0 - (8.0 / w).min(0.5), 0.749, 0.502, 0.502, 0.9);
+            gradient.add_color_stop_rgba(1.0, edge.0, edge.1, edge.2, 0.15);
+            let _ = context.set_source(&gradient);
+            // Bend the two ends into the notebook header divider.
+            context.move_to(0.0, h - 0.5);
+            context.curve_to(4.0, h - 0.5, 6.0, h - 2.5, 6.0, h - 6.0);
+            context.line_to(6.0, 10.0);
+            context.curve_to(6.0, 4.5, 10.0, 0.5, 15.5, 0.5);
+            context.line_to(w - 15.5, 0.5);
+            context.curve_to(w - 10.0, 0.5, w - 6.0, 4.5, w - 6.0, 10.0);
+            context.line_to(w - 6.0, h - 6.0);
+            context.curve_to(w - 6.0, h - 2.5, w - 4.0, h - 0.5, w, h - 0.5);
+            let _ = context.stroke();
+        });
+        let index = self.notebook.append_page(&tab.content, Some(&overlay));
         self.notebook.set_tab_reorderable(&tab.content, true);
         self.tabs.borrow_mut().push(tab.clone());
         tab.update_label();

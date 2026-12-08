@@ -86,12 +86,11 @@ notebook.editor-notebook > header.top > tabs {
 window.editor-window notebook.editor-notebook > header.top > tabs > tab {
   color: @editor_muted;
   background: mix(@editor_paper, @editor_ink, 0.07);
-  border: 0.75px solid transparent;
-  border-bottom: none;
+  border: none;
   border-radius: 11px 11px 0 0;
   box-shadow: none;
-  margin: 0 2px 0 0;
-  padding: 2px 5px 2px 8px;
+  margin: 0;
+  padding: 2px 0 0;
   min-height: 24px;
   transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
 }
@@ -104,10 +103,9 @@ window.editor-window notebook.editor-notebook > header.top > tabs > tab:hover {
 window.editor-window notebook.editor-notebook > header.top > tabs > tab:checked {
   color: @editor_ink;
   background: @editor_paper;
-  border-color: alpha(@editor_ink, 0.42) alpha(@editor_ink, 0.20) @editor_paper;
   border-bottom: 0.75px solid @editor_paper;
   margin-bottom: -1px;
-  box-shadow: 0 0 1px alpha(@editor_accent, 0.22);
+  box-shadow: none;
 }
 
 notebook.editor-notebook > stack,

@@ -1,0 +1,26 @@
+{
+  "app-id": "io.github.seyuga.linva",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "49",
+  "sdk": "org.gnome.Sdk",
+  "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
+  "command": "linva",
+  "finish-args": ["--share=ipc", "--socket=wayland", "--socket=fallback-x11"],
+  "modules": [
+    {
+      "name": "linva",
+      "buildsystem": "simple",
+      "build-options": {
+        "append-path": "/usr/lib/sdk/rust-stable/bin",
+        "env": {"CARGO_NET_OFFLINE": "true"}
+      },
+      "build-commands": [
+        "cargo build --release --locked --offline",
+        "install -Dm755 target/release/linva /app/bin/linva",
+        "install -Dm644 packaging/io.github.seyuga.linva.desktop /app/share/applications/io.github.seyuga.linva.desktop",
+        "for icon in packaging/icons/hicolor/*/apps/io.github.seyuga.linva.png; do install -Dm644 $icon /app/share/${icon#packaging/}; done"
+      ],
+      "sources": [{"type": "archive", "path": "linva-0.2.0-vendor.tar.gz"}]
+    }
+  ]
+}

@@ -8,9 +8,9 @@ fi
 
 package=$(mktemp --suffix=.pkg.tar.zst)
 trap 'unlink -- "$package" 2>/dev/null || true' EXIT
-url='https://seyuga.ru/linva/downloads/linva-0.1.10-1-x86_64.pkg.tar.zst'
-expected='ffbbbd5f47d631641d12bacd77f5889b6ab9c958b6c29946689e054fed3cda75'
-printf '%s\n' 'Скачиваю linva 0.1.10…'
+url='https://seyuga.ru/linva/downloads/experimental/linva-0.2.0-1-x86_64.pkg.tar.zst'
+expected='65e7405db1b4b741e1a3ece38e23b9164a9b9a4145e4701d60465b1b0057e340'
+printf '%s\n' 'Скачиваю linva 0.2.0…'
 curl -fL "$url" -o "$package"
 printf '%s  %s\n' "$expected" "$package" | sha256sum --check --status || {
   printf '%s\n' 'Контрольная сумма пакета не совпала. Установка отменена.' >&2

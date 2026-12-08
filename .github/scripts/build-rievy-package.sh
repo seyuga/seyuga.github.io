@@ -54,7 +54,7 @@ case "$DISTRO" in
     check_window
     ;;
   fedora45)
-    dnf install -y ca-certificates curl gcc pkgconf-pkg-config gtk4-devel glib2-devel rpm-build dbus-daemon xorg-x11-server-Xvfb xdotool
+    dnf install -y ca-certificates cargo curl gcc pkgconf-pkg-config gtk4-devel glib2-devel rpm-build dbus-daemon xorg-x11-server-Xvfb xdotool
     install_rust
     topdir="$(mktemp -d)"
     trap 'rm -rf -- "$topdir"' EXIT

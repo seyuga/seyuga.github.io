@@ -1,0 +1,32 @@
+pkgname=tafi
+conflicts=('rievy' 'linva')
+replaces=('rievy' 'linva')
+pkgver=0.4.0
+pkgrel=1
+pkgdesc='Lightweight text editor for Linux (beta)'
+url='https://seyuga.ru/tafi/'
+arch=('x86_64')
+license=('LicenseRef-Unspecified')
+depends=('gtk4>=4.10' 'glib2' 'glibc' 'gcc-libs')
+makedepends=('cargo')
+options=('!lto')
+
+build() {
+    cd "$startdir"
+    CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-"$srcdir/target"}" cargo build --release --locked
+}
+
+check() {
+    cd "$startdir"
+    CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-"$srcdir/target"}" cargo test --release --locked
+}
+
+package() {
+    cd "$startdir"
+    target="${CARGO_TARGET_DIR:-"$srcdir/target"}"
+    install -Dm755 "$target/release/tafi" "$pkgdir/usr/bin/tafi"
+    install -Dm644 packaging/io.github.seyuga.tafi.desktop "$pkgdir/usr/share/applications/io.github.seyuga.tafi.desktop"
+    for icon in packaging/icons/hicolor/*/apps/io.github.seyuga.tafi.png; do
+        install -Dm644 "$icon" "$pkgdir/usr/share/${icon#packaging/}"
+    done
+}

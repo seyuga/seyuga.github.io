@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru" data-locale="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171719" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="tafi — лёгкий текстовый редактор для Linux." id="page-description">
+  <link rel="icon" href="icon.png" type="image/png">
+  <title>tafi — текстовый редактор для Linux</title>
+  <link rel="canonical" href="https://seyuga.ru/tafi/">
+  <link rel="stylesheet" href="assets/css/style.css?v=0.4.0">
+  <script>
+    (() => {
+      let saved = null;
+      try { saved = localStorage.getItem('tafi-site-language'); } catch {}
+      const locale = saved === 'ru' || saved === 'en'
+        ? saved
+        : (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+      document.documentElement.lang = locale;
+      document.documentElement.dataset.locale = locale;
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content" data-i18n="skip">Перейти к содержимому</a>
+  <header class="top wrap">
+    <a class="brand" href="/tafi/" aria-label="tafi — главная"><img src="icon.png" alt="" width="40" height="40"><span>tafi</span></a>
+    <nav aria-label="Навигация">
+      <a href="#install" data-i18n="nav.download">Скачать</a>
+      <a href="#about" data-i18n="nav.about">О редакторе</a>
+      <a href="https://github.com/seyuga/seyuga.github.io/tree/main/tafi/source" data-i18n="nav.github">GitHub</a>
+      <button class="locale-toggle" id="locale-toggle" type="button" aria-label="Switch to English">EN</button>
+    </nav>
+  </header>
+  <main id="content">
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="intro">
+        <p class="version"><span class="version-dot"></span><span data-i18n="hero.version">Бета · Linux · 0.4.0</span></p>
+        <h1 id="title" data-i18n-html="hero.title">Тексту нужно<br>немного места.</h1>
+        <p class="lead" data-i18n="hero.lead">tafi — лёгкий текстовый редактор на Rust для заметок, настроек и логов. Только нужные инструменты, без лишнего на экране.</p>
+        <div class="actions">
+          <a class="primary" href="#install" data-i18n="hero.install">Скачать для своей системы</a>
+          <a class="secondary" href="#preview" data-i18n="hero.preview">Посмотреть интерфейс</a>
+        </div>
+        <p class="platform" data-i18n="hero.platform">Linux · x86-64 · версия 0.4.0 beta</p>
+      </div>
+      <figure class="preview-figure" id="preview">
+        <figcaption class="preview-head"><span class="preview-eyebrow" data-i18n="preview.eyebrow">ПРЕВЬЮ</span><span class="preview-title" data-i18n="preview.title">Окно текстового редактора</span></figcaption>
+        <div class="editor" role="img" aria-label="Окно редактора tafi с двумя вкладками и строкой состояния" data-i18n-aria="preview.aria">
+          <div class="window-title"><span class="window-mark"><img src="icon.png" alt="" width="19" height="19"> tafi</span><span class="window-controls" aria-hidden="true">− &nbsp; □ &nbsp; ×</span></div>
+          <div class="menubar"><span data-i18n="menu.file">Файл</span><span data-i18n="menu.edit">Правка</span><span data-i18n="menu.view">Вид</span></div>
+          <div class="tabs"><span class="tab active"><b aria-hidden="true">•</b> notes.txt <i>×</i></span><span class="tab">settings.conf <i>×</i></span></div>
+          <div class="paper"><p data-i18n="preview.line1">Привет! Это место для твоих мыслей.</p><p data-i18n-html="preview.line2">Заметки, настройки, логи —<br>открывай и работай спокойно.<span class="caret"></span></p></div>
+          <div class="status"><span data-i18n="preview.status">Строка 4, столбец 28</span><span>UTF-8 &nbsp; 100% &nbsp; ⌕</span></div>
+        </div>
+        <figcaption class="preview-caption" data-i18n="preview.caption">Вкладки, чистое поле для текста и только нужная информация внизу.</figcaption>
+      </figure>
+    </section>
+    <section class="details wrap" id="about" aria-labelledby="about-title">
+      <div class="details-title"><h2 id="about-title" data-i18n="about.title">Просто редактор.</h2><p data-i18n="about.subtitle">Без лишнего на экране.</p></div>
+      <div class="features">
+        <div><h3 data-i18n="feature.tabs.title">Несколько файлов</h3><p data-i18n="feature.tabs.body">Вкладки всегда под рукой. Несохранённые изменения отмечены точкой.</p></div>
+        <div><h3 data-i18n="feature.logs.title">Текст и большие логи</h3><p data-i18n="feature.logs.body">Открывай, редактируй и ищи по всему файлу. Сценарии для логов 200 МБ и 1 ГБ описаны в проверках выпуска.</p></div>
+        <div><h3 data-i18n="feature.system.title">Под твою систему</h3><p data-i18n="feature.system.body">Светлая или тёмная тема следует настройкам Linux. Нижнюю панель можно настроить.</p></div>
+      </div>
+    </section>
+    <section class="install wrap" id="install" aria-labelledby="install-title">
+      <div class="install-intro">
+        <p class="version"><span class="version-dot"></span><span data-i18n="install.version">Бета-версия · 0.4.0</span></p>
+        <h2 id="install-title" data-i18n="install.title">Скачать tafi</h2>
+        <p class="install-copy" data-i18n="install.lead">Выбери свою систему — здесь есть пакет и короткая инструкция по установке.</p>
+      </div>
+      <div class="install-tabs" role="tablist" aria-label="Выбор дистрибутива" data-i18n-aria="install.tabs.aria">
+        <button class="install-tab" type="button" role="tab" id="tab-arch" aria-selected="true" aria-controls="panel-arch" data-install-tab>Arch · CachyOS</button>
+        <button class="install-tab" type="button" role="tab" id="tab-ubuntu" aria-selected="false" aria-controls="panel-ubuntu" data-install-tab tabindex="-1">Ubuntu 24.04</button>
+        <button class="install-tab" type="button" role="tab" id="tab-debian" aria-selected="false" aria-controls="panel-debian" data-install-tab tabindex="-1">Debian 13</button>
+        <button class="install-tab" type="button" role="tab" id="tab-fedora" aria-selected="false" aria-controls="panel-fedora" data-install-tab tabindex="-1">Fedora 45</button>
+        <button class="install-tab" type="button" role="tab" id="tab-source" aria-selected="false" aria-controls="panel-source" data-install-tab tabindex="-1" data-i18n="install.source">Из исходников</button>
+      </div>
+      <div class="distro-grid">
+        <article class="distro-card install-panel" id="panel-arch" role="tabpanel" aria-labelledby="tab-arch">
+          <div class="distro-heading"><span class="distro-mark" aria-hidden="true">A</span><div class="distro-name"><h3>Arch Linux · CachyOS</h3><p data-i18n="arch.caption">tafi 0.4.0 · пакет pacman · x86-64</p></div><span class="package-badge">PACMAN</span></div>
+          <a class="download-button" href="downloads/tafi-0.4.0-1-x86_64.pkg.tar.zst" download aria-label="Скачать пакет tafi для Arch Linux и CachyOS" data-i18n-aria="arch.download.aria"><span data-i18n="download.package">Скачать пакет</span><span class="download-format">.pkg.tar.zst <span aria-hidden="true">↓</span></span></a>
+          <details class="install-steps"><summary data-i18n="install.steps">Как установить</summary><p data-i18n="install.folder">Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-arch">sudo pacman -U ./tafi-0.4.0-1-x86_64.pkg.tar.zst</code><button class="copy-command" data-copy="cmd-arch" type="button" hidden data-i18n="copy">Копировать</button></div><p data-i18n="arch.one-line">Или установи одной командой:</p><div class="command-row"><code id="cmd-arch-script">curl -fsSL https://seyuga.ru/tafi/install.sh | bash</code><button class="copy-command" data-copy="cmd-arch-script" type="button" hidden data-i18n="copy">Копировать</button></div></details>
+        </article>
+        <article class="distro-card install-panel" id="panel-ubuntu" role="tabpanel" aria-labelledby="tab-ubuntu">
+          <div class="distro-heading"><span class="distro-mark distro-mark-deb" aria-hidden="true">U</span><div class="distro-name"><h3>Ubuntu 24.04</h3><p>tafi 0.4.0 · .deb · x86-64</p></div><span class="package-badge">APT</span></div>
+          <a class="download-button" href="downloads/tafi_0.4.0_ubuntu2404_amd64.deb" download aria-label="Скачать пакет tafi для Ubuntu 24.04" data-i18n-aria="ubuntu.download.aria"><span data-i18n="download.package">Скачать пакет</span><span class="download-format">.deb <span aria-hidden="true">↓</span></span></a>
+          <details class="install-steps"><summary data-i18n="install.steps">Как установить</summary><p data-i18n="install.folder">Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-ubuntu">sudo apt install ./tafi_0.4.0_ubuntu2404_amd64.deb</code><button class="copy-command" data-copy="cmd-ubuntu" type="button" hidden data-i18n="copy">Копировать</button></div></details>
+        </article>
+        <article class="distro-card install-panel" id="panel-debian" role="tabpanel" aria-labelledby="tab-debian">
+          <div class="distro-heading"><span class="distro-mark distro-mark-deb" aria-hidden="true">D</span><div class="distro-name"><h3>Debian 13</h3><p>tafi 0.4.0 · .deb · x86-64</p></div><span class="package-badge">APT</span></div>
+          <a class="download-button" href="downloads/tafi_0.4.0_debian13_amd64.deb" download aria-label="Скачать пакет tafi для Debian 13" data-i18n-aria="debian.download.aria"><span data-i18n="download.package">Скачать пакет</span><span class="download-format">.deb <span aria-hidden="true">↓</span></span></a>
+          <details class="install-steps"><summary data-i18n="install.steps">Как установить</summary><p data-i18n="install.folder">Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-debian">sudo apt install ./tafi_0.4.0_debian13_amd64.deb</code><button class="copy-command" data-copy="cmd-debian" type="button" hidden data-i18n="copy">Копировать</button></div><p class="compat-note"><span data-i18n="debian.note">Если окно не запускается в Wayland, попробуй</span> <code>GDK_BACKEND=x11 tafi</code>.</p></details>
+        </article>
+        <article class="distro-card install-panel" id="panel-fedora" role="tabpanel" aria-labelledby="tab-fedora">
+          <div class="distro-heading"><span class="distro-mark distro-mark-rpm" aria-hidden="true">F</span><div class="distro-name"><h3>Fedora 45</h3><p>tafi 0.4.0 · .rpm · x86-64</p></div><span class="package-badge">DNF</span></div>
+          <a class="download-button" href="downloads/tafi-0.4.0-1.fc45.x86_64.rpm" download aria-label="Скачать пакет tafi для Fedora 45" data-i18n-aria="fedora.download.aria"><span data-i18n="download.package">Скачать пакет</span><span class="download-format">.rpm <span aria-hidden="true">↓</span></span></a>
+          <details class="install-steps"><summary data-i18n="install.steps">Как установить</summary><p data-i18n="install.folder">Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-fedora">sudo dnf install ./tafi-0.4.0-1.fc45.x86_64.rpm</code><button class="copy-command" data-copy="cmd-fedora" type="button" hidden data-i18n="copy">Копировать</button></div></details>
+        </article>
+        <article class="distro-card install-panel install-source-panel" id="panel-source" role="tabpanel" aria-labelledby="tab-source">
+          <div class="distro-heading"><span class="distro-mark" aria-hidden="true">&lt;/&gt;</span><div class="distro-name"><h3 data-i18n="source.title">Сборка из исходников</h3><p>Rust 1.92+ · Cargo · GTK 4.10+</p></div><span class="package-badge">GITHUB</span></div>
+          <p data-i18n="source.lead">Склонируй репозиторий и выполни команды в папке исходников:</p>
+          <div class="command-row install-source-command"><code id="cmd-source">git clone --depth 1 https://github.com/seyuga/seyuga.github.io.git
+cd seyuga.github.io/tafi/source
+cargo build --release --locked
+./run.sh</code><button class="copy-command" data-copy="cmd-source" type="button" hidden data-i18n="copy">Копировать</button></div>
+          <a class="archive-link" href="https://github.com/seyuga/seyuga.github.io/tree/main/tafi/source" data-i18n="source.github">Открыть исходный код на GitHub</a>
+        </article>
+      </div>
+      <div class="install-footer">
+        <p><span data-i18n="install.footer">tafi 0.4.0 — бета для Linux x86-64.</span> <a href="downloads/SHA256SUMS" data-i18n="install.checksums">Контрольные суммы SHA-256</a><span aria-hidden="true"> · </span><a href="downloads/PACKAGE-SIZES.txt" data-i18n="install.sizes">Размеры пакетов</a><span aria-hidden="true"> · </span><a href="https://github.com/seyuga/seyuga.github.io/tree/main/tafi/source" data-i18n="nav.github">Исходный код на GitHub</a><span aria-hidden="true"> · </span><a href="https://github.com/seyuga/seyuga.github.io/blob/main/tafi/source/CHANGELOG.md" data-i18n="install.changelog">Что нового</a></p>
+        <p class="compat-note" data-i18n="install.license">Лицензия проекта ещё не выбрана; Flatpak в этот выпуск не включён.</p>
+      </div>
+      <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="wrap footer"><span data-i18n="footer">tafi · бета 0.4.0</span><a href="https://seyuga.ru/">seyuga.ru</a></footer>
+  <script src="assets/js/script.js?v=0.4.0" defer></script>
+</body>
+</html>

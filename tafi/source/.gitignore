@@ -1,0 +1,9 @@
+/target/
+/src/target/
+/pkg/
+/.devtools/
+/dist/
+/.pkgbuild/
+/scripts/__pycache__/
+/*.pkg.tar.zst
+/*.pkg.tar.zst.sig

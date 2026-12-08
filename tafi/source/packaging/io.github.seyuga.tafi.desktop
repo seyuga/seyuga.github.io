@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=tafi
+Comment=Text Editor
+Comment[ru]=Текстовый редактор
+Exec=tafi %F
+Icon=io.github.seyuga.tafi
+Terminal=false
+StartupNotify=true
+Categories=GTK;Utility;TextEditor;
+MimeType=text/plain;text/x-log;application/toml;
+StartupWMClass=io.github.seyuga.tafi

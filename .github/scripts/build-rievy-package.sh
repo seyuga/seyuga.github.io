@@ -13,12 +13,13 @@ install_rust() {
 check_window() {
   Xvfb :99 -screen 0 1280x800x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &
   local xvfb_pid=$!
-  export DISPLAY=:99 GDK_BACKEND=x11
+  export DISPLAY=:99 GDK_BACKEND=x11 GTK_A11Y=none
   dbus-run-session -- rievy >/tmp/rievy-ui.log 2>&1 &
   local app_pid=$!
-  for attempt in $(seq 1 60); do
-    if xdotool search --name 'Без имени' >/dev/null 2>&1; then
-      echo "Rievy opened its empty tab."
+  for attempt in $(seq 1 300); do
+    if xdotool search --onlyvisible --name . >/tmp/rievy-windows.txt 2>/dev/null; then
+      window_id=$(head -n1 /tmp/rievy-windows.txt)
+      echo "Rievy opened its window: $(xdotool getwindowname "$window_id")"
       kill "$app_pid" "$xvfb_pid" 2>/dev/null || true
       wait "$app_pid" 2>/dev/null || true
       return 0

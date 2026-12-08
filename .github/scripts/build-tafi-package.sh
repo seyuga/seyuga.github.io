@@ -14,8 +14,11 @@ case "$DISTRO" in
   arch)
     pacman -Syu --noconfirm --needed base-devel rust gtk4
     useradd --create-home builder
+    mkdir -p /repo/tafi/source/dist
     chown -R builder:builder /repo/tafi/source
-    su builder -s /bin/bash -c 'cd /repo/tafi/source && PKGDEST=/repo/tafi/source/dist makepkg --noconfirm --cleanbuild --clean --nodeps --nocheck'
+    # The project source itself lives under src/. `--cleanbuild` deletes that
+    # directory before makepkg starts, so build from the clean GitHub checkout.
+    su builder -s /bin/bash -c 'cd /repo/tafi/source && PKGDEST=/repo/tafi/source/dist makepkg --noconfirm --nodeps --nocheck'
     test -s /repo/tafi/source/dist/tafi-0.4.0-2-x86_64.pkg.tar.zst
     ;;
   ubuntu2404|debian13)
@@ -28,7 +31,7 @@ case "$DISTRO" in
     test -s "$package"
     ;;
   fedora45)
-    dnf install -y ca-certificates curl gcc pkgconf-pkg-config gtk4-devel glib2-devel rpm-build
+    dnf install -y ca-certificates curl cargo gcc pkgconf-pkg-config gtk4-devel glib2-devel rpm-build
     install_rust
     topdir="$(mktemp -d)"
     trap 'rm -rf -- "$topdir"' EXIT

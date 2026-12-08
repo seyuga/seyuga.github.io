@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/rievy-packages.yml"
       - "rievy/source/**"
+      - ".github/scripts/build-rievy-package.sh"
   workflow_dispatch:
 
 permissions:

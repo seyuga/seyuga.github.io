@@ -1,0 +1,5 @@
+/target/
+/.devtools/
+/dist/
+/.pkgbuild/
+/scripts/__pycache__/

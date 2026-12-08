@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=linva
+Comment=Text Editor
+Comment[ru]=Текстовый редактор
+Exec=linva %F
+Icon=io.github.seyuga.linva
+Terminal=false
+StartupNotify=true
+Categories=GTK;Utility;TextEditor;
+MimeType=text/plain;text/x-log;application/toml;
+StartupWMClass=io.github.seyuga.linva

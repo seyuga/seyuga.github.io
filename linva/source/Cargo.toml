@@ -1,0 +1,21 @@
+[package]
+name = "linva"
+version = "0.1.8"
+edition = "2024"
+rust-version = "1.92"
+description = "Лёгкий настольный редактор текста для Linux"
+
+[[bin]]
+name = "linva"
+path = "src/main.rs"
+
+[dependencies]
+gtk = { package = "gtk4", version = "=0.11.5", features = ["v4_10"] }
+tempfile = "=3.27.0"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+opt-level = 2
+strip = "debuginfo"

@@ -61,7 +61,9 @@ case "$DISTRO" in
     topdir="$(mktemp -d)"
     trap 'rm -rf -- "$topdir"' EXIT
     mkdir -p "$topdir"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
-    tar --transform='s,^\\.,rievy-0.3.0,' --exclude='./.git' --exclude='./target' --exclude='./dist' --exclude='./.devtools' -czf "$topdir/SOURCES/rievy-0.3.0.tar.gz" .
+    mkdir -p "$topdir/SOURCES/rievy-0.3.0"
+    tar --exclude='./.git' --exclude='./target' --exclude='./dist' --exclude='./.devtools' -cf - . | tar -xf - -C "$topdir/SOURCES/rievy-0.3.0"
+    tar -C "$topdir/SOURCES" -czf "$topdir/SOURCES/rievy-0.3.0.tar.gz" rievy-0.3.0
     cp packaging/linux/rievy.spec "$topdir/SPECS/rievy.spec"
     rpmbuild -ba --define "_topdir $topdir" "$topdir/SPECS/rievy.spec"
     mkdir -p dist

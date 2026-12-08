@@ -434,7 +434,10 @@ h2 {
   border-radius: 8px;
   background: transparent;
   color: var(--muted);
-  font: 600 13px/1.2 inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;

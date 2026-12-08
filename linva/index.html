@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171719">
+  <meta name="description" content="linva — лёгкий текстовый редактор для Linux. Открывай и редактируй текст, настройки и логи.">
+  <link rel="icon" href="icon.png" type="image/png">
+  <title>linva — текстовый редактор для Linux</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
+  <header class="top wrap">
+    <a class="brand" href="/linva/" aria-label="linva — на главную"><img src="icon.png" alt="" width="40" height="40"><span>linva</span></a>
+    <nav aria-label="Навигация"><a href="#install">Установка</a><a href="#about">О редакторе</a></nav>
+  </header>
+  <main id="content">
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="intro">
+        <p class="version"><span class="version-dot"></span> Бета · Linux</p>
+        <h1 id="title">Тексту нужно<br>немного места.</h1>
+        <p class="lead">linva — лёгкий текстовый редактор для заметок, настроек и логов. Только то, что нужно для работы с текстом.</p>
+        <div class="actions"><a class="primary" href="linva-0.1.7-1-x86_64.pkg.tar.zst" download>Скачать для Linux</a><a class="secondary" href="#install">Как установить</a></div>
+        <p class="platform">CachyOS и Arch Linux · x86-64 · версия 0.1.7</p>
+      </div>
+      <div class="editor" role="img" aria-label="Иллюстрация интерфейса linva: вкладки, текст и строка состояния">
+        <div class="window-title"><span class="window-mark"><img src="icon.png" alt="" width="19" height="19"> linva</span><span class="window-controls">− &nbsp; □ &nbsp; ×</span></div>
+        <div class="menubar"><span>Файл</span><span>Правка</span><span>Вид</span></div>
+        <div class="tabs"><span class="tab active">заметки.txt <i>×</i></span><span class="tab">настройки.conf <i>×</i></span></div>
+        <div class="paper"><p>Привет! Это место для твоих мыслей.</p><p>Заметки, настройки, логи —<br>открывай и работай спокойно.<span class="caret"></span></p></div>
+        <div class="status"><span>Строка 4, столбец 28</span><span>UTF-8 &nbsp; ⌕</span></div>
+      </div>
+    </section>
+    <section class="details wrap" id="about" aria-labelledby="about-title">
+      <div class="details-title"><h2 id="about-title">Просто редактор.</h2><p>Без лишнего на экране.</p></div>
+      <div class="features"><div><h3>Несколько файлов</h3><p>Вкладки всегда под рукой. Несохранённые изменения отмечены точкой.</p></div><div><h3>Текст и большие логи</h3><p>Открывай, редактируй и ищи по всему файлу. Файлы размером 200 МБ проверены.</p></div><div><h3>Под твою систему</h3><p>Светлая или тёмная тема следует настройкам Linux. Нижнюю панель можно настроить.</p></div></div>
+    </section>
+    <section class="install wrap" id="install" aria-labelledby="install-title">
+      <div><p class="version"><span class="version-dot"></span> Бета-версия</p><h2 id="install-title">Установка</h2><p class="install-copy">Для CachyOS и Arch Linux на x86-64. Открой терминал, вставь команду и подтверди установку. Она скачает пакет и установит его:</p></div>
+      <div class="install-box"><div class="command-row"><code id="command">bash -c 'tmp=$(mktemp --suffix=.pkg.tar.zst) &amp;&amp; curl -fL https://seyuga.ru/linva/linva-0.1.7-1-x86_64.pkg.tar.zst -o "$tmp" &amp;&amp; sudo pacman -U "$tmp"'</code><button id="copy" type="button" hidden aria-label="Скопировать команду">Копировать</button></div><p>После установки найди <strong>linva</strong> в меню приложений или запусти командой <code>linva</code>.</p><p class="hash"><a href="linva-0.1.7-1-x86_64.pkg.tar.zst">Скачать пакет вручную</a> <span>·</span> <a href="SHA256SUMS">SHA-256</a></p><p id="copy-status" class="sr-only" role="status" aria-live="polite"></p></div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>linva · бета 0.1.7</span><a href="https://seyuga.ru/">seyuga.ru</a></footer>
+  <script src="script.js" defer></script>
+</body>
+</html>

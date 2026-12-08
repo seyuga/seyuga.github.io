@@ -16,5 +16,9 @@ printf '%s  %s\n' "$expected" "$package" | sha256sum --check --status || {
   printf '%s\n' 'Контрольная сумма пакета не совпала. Установка отменена.' >&2
   exit 1
 }
+if ! { : </dev/tty; } 2>/dev/null; then
+  printf '%s\n' 'Не найден терминал для подтверждения. Запусти команду в терминале.' >&2
+  exit 1
+fi
 printf '%s\n' 'Пакет проверен. Для установки может понадобиться пароль.'
-sudo pacman -U "$package"
+sudo pacman -U "$package" </dev/tty

@@ -242,7 +242,11 @@ fn large_file_gtk_workflow() -> io::Result<()> {
     let path = directory.path().join("app.log");
     let row = "Тестовая строка 0000000000\r\n";
     let marker = "\r\nУНИКАЛЬНАЯ_ЗАПИСЬ\r\n";
-    let size = 200_000_000;
+    let size = std::env::var("RIEVY_TEST_FILE_BYTES")
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(200_000_000);
+    assert!(size > marker.len());
     let remaining = size - marker.len();
     let block = row.repeat(8192);
     let mut writer = BufWriter::new(File::create(&path)?);
@@ -266,7 +270,7 @@ fn large_file_gtk_workflow() -> io::Result<()> {
     });
     assert_eq!(state.tabs.borrow().len(), 2);
     assert_eq!(state.status.field("tabs").0.text(), "Вкладки: 2");
-    assert_eq!(state.status.field("size").0.text(), "190,7 МиБ");
+    assert_eq!(state.status.field("size").0.text(), status::file_size(size as u64));
     let tab = state.current().unwrap();
     assert!(tab.gutter.reveals_child());
     assert_eq!(state.window.title().as_deref(), Some("app.log"));

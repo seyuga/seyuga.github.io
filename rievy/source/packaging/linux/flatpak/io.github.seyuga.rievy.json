@@ -1,0 +1,26 @@
+{
+  "app-id": "io.github.seyuga.rievy",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "49",
+  "sdk": "org.gnome.Sdk",
+  "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
+  "command": "rievy",
+  "finish-args": ["--share=ipc", "--socket=wayland", "--socket=fallback-x11"],
+  "modules": [
+    {
+      "name": "rievy",
+      "buildsystem": "simple",
+      "build-options": {
+        "append-path": "/usr/lib/sdk/rust-stable/bin",
+        "env": {"CARGO_NET_OFFLINE": "true"}
+      },
+      "build-commands": [
+        "cargo build --release --locked --offline",
+        "install -Dm755 target/release/rievy /app/bin/rievy",
+        "install -Dm644 packaging/io.github.seyuga.rievy.desktop /app/share/applications/io.github.seyuga.rievy.desktop",
+        "for icon in packaging/icons/hicolor/*/apps/io.github.seyuga.rievy.png; do install -Dm644 $icon /app/share/${icon#packaging/}; done"
+      ],
+      "sources": [{"type": "archive", "path": "rievy-0.3.0-vendor.tar.gz"}]
+    }
+  ]
+}

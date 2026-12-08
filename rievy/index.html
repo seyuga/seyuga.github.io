@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171719" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#171719">
+  <meta name="description" content="Rievy — лёгкий текстовый редактор для Linux. Открывай и редактируй заметки, настройки и большие логи.">
+  <link rel="icon" href="icon.png" type="image/png">
+  <title>Rievy — текстовый редактор для Linux</title>
+  <link rel="canonical" href="https://seyuga.ru/rievy/">
+  <link rel="stylesheet" href="assets/css/style.css?v=0.3.0-site">
+</head>
+<body>
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
+  <header class="top wrap">
+    <a class="brand" href="/rievy/" aria-label="Rievy — на главную"><img src="icon.png" alt="" width="40" height="40"><span>rievy</span></a>
+    <nav aria-label="Навигация"><a href="#install">Скачать</a><a href="#about">О редакторе</a><a href="https://github.com/seyuga/seyuga.github.io/tree/main/rievy/source">GitHub</a></nav>
+  </header>
+  <main id="content">
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="intro">
+        <p class="version"><span class="version-dot"></span> Бета · Linux</p>
+        <h1 id="title">Тексту нужно<br>немного места.</h1>
+        <p class="lead">Rievy — лёгкий текстовый редактор для заметок, настроек и логов. Только то, что нужно для работы с текстом.</p>
+        <div class="actions"><a class="primary" href="#install">Скачать для своей системы</a><a class="secondary" href="#preview">Посмотреть интерфейс</a></div>
+        <p class="platform">Linux · x86-64 · версия 0.3.0 beta</p>
+      </div>
+      <figure class="preview-figure" id="preview">
+        <figcaption class="preview-head"><span class="preview-eyebrow">ПРЕВЬЮ</span><span class="preview-title">Окно текстового редактора</span></figcaption>
+        <div class="editor" role="img" aria-label="Иллюстрация окна Rievy: меню, две вкладки, текстовое поле и строка состояния">
+          <div class="window-title"><span class="window-mark"><img src="icon.png" alt="" width="19" height="19"> rievy</span><span class="window-controls" aria-hidden="true">− &nbsp; □ &nbsp; ×</span></div>
+          <div class="menubar"><span>Файл</span><span>Правка</span><span>Вид</span></div>
+          <div class="tabs"><span class="tab active"><b aria-hidden="true">•</b> заметки.txt <i>×</i></span><span class="tab">настройки.conf <i>×</i></span></div>
+          <div class="paper"><p>Привет! Это место для твоих мыслей.</p><p>Заметки, настройки, логи —<br>открывай и работай спокойно.<span class="caret"></span></p></div>
+          <div class="status"><span>Строка 4, столбец 28</span><span>UTF-8 &nbsp; 100% &nbsp; ⌕</span></div>
+        </div>
+        <figcaption class="preview-caption">Иллюстрация интерфейса: вкладки, чистое поле для текста и только нужная информация внизу.</figcaption>
+      </figure>
+    </section>
+    <section class="details wrap" id="about" aria-labelledby="about-title">
+      <div class="details-title"><h2 id="about-title">Просто редактор.</h2><p>Без лишнего на экране.</p></div>
+      <div class="features"><div><h3>Несколько файлов</h3><p>Вкладки всегда под рукой. Несохранённые изменения отмечены точкой.</p></div><div><h3>Текст и большие логи</h3><p>Открывай, редактируй и ищи по всему файлу. Файлы 200 МБ проверены для Linva 0.2.0; Rievy 0.3.0 ещё не проходил отдельную проверку.</p></div><div><h3>Под твою систему</h3><p>Светлая или тёмная тема следует настройкам Linux. Нижнюю панель можно настроить.</p></div></div>
+    </section>
+    <section class="install wrap" id="install" aria-labelledby="install-title">
+      <div class="install-intro">
+        <p class="version"><span class="version-dot"></span> Бета-версия · 0.3.0</p>
+        <h2 id="install-title">Скачать Rievy</h2>
+        <p class="install-copy">Rievy 0.3.0 сейчас доступен для Arch и CachyOS. Ниже также оставлены пакеты Linva 0.2.0 для остальных систем.</p>
+        <p class="install-platform">Rievy 0.3.0 · Linux x86-64 · Arch / CachyOS</p>
+      </div>
+      <div class="distro-grid">
+        <article class="distro-card distro-card-featured" aria-labelledby="arch-title">
+          <div class="distro-heading"><span class="distro-mark" aria-hidden="true">A</span><div class="distro-name"><h3 id="arch-title">Arch Linux и CachyOS</h3><p>Manjaro отдельно не проверялся</p></div><span class="package-badge">PACMAN</span></div>
+          <a class="download-button" href="downloads/experimental/rievy-0.3.0-1-x86_64.pkg.tar.zst" download aria-label="Скачать Rievy 0.3.0 для Arch Linux и CachyOS"><span>Скачать пакет</span><span class="download-format">.pkg.tar.zst <span aria-hidden="true">↓</span></span></a>
+          <details class="install-steps"><summary>Как установить</summary><p>Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-arch">sudo pacman -U ./rievy-0.3.0-1-x86_64.pkg.tar.zst</code><button class="copy-command" data-copy="cmd-arch" type="button" hidden aria-label="Скопировать команду установки для Arch Linux">Копировать</button></div><p>Или установи одной командой:</p><div class="command-row"><code id="cmd-arch-script">curl -fsSL https://seyuga.ru/rievy/install.sh | bash</code><button class="copy-command" data-copy="cmd-arch-script" type="button" hidden aria-label="Скопировать команду установки Rievy">Копировать</button></div></details>
+        </article>
+        <article class="distro-card" aria-labelledby="ubuntu-title">
+          <div class="distro-heading"><span class="distro-mark distro-mark-deb" aria-hidden="true">U</span><div class="distro-name"><h3 id="ubuntu-title">Ubuntu 24.04</h3><p>Linva 0.2.0 · .deb · прежний выпуск</p></div><span class="package-badge">APT</span></div>
+          <a class="download-button" href="/linva/downloads/experimental/linva_0.2.0_ubuntu2404_amd64.deb" download aria-label="Скачать прежний пакет Linva 0.2.0 для Ubuntu 24.04"><span>Linva 0.2.0</span><span class="download-format">.deb <span aria-hidden="true">↓</span></span></a>
+          <details class="install-steps"><summary>Как установить</summary><p>Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-ubuntu">sudo apt install ./linva_0.2.0_ubuntu2404_amd64.deb</code><button class="copy-command" data-copy="cmd-ubuntu" type="button" hidden aria-label="Скопировать команду установки для Ubuntu">Копировать</button></div></details>
+        </article>
+        <article class="distro-card" aria-labelledby="debian-title">
+          <div class="distro-heading"><span class="distro-mark distro-mark-deb" aria-hidden="true">D</span><div class="distro-name"><h3 id="debian-title">Debian 13</h3><p>Linva 0.2.0 · .deb · прежний выпуск</p></div><span class="package-badge">APT</span></div>
+          <a class="download-button" href="/linva/downloads/experimental/linva_0.2.0_debian13_amd64.deb" download aria-label="Скачать прежний пакет Linva 0.2.0 для Debian 13"><span>Linva 0.2.0</span><span class="download-format">.deb <span aria-hidden="true">↓</span></span></a>
+          <details class="install-steps"><summary>Как установить</summary><p>Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-debian">sudo apt install ./linva_0.2.0_debian13_amd64.deb</code><button class="copy-command" data-copy="cmd-debian" type="button" hidden aria-label="Скопировать команду установки для Debian">Копировать</button></div><p class="compat-note">Если окно не запускается в Wayland, попробуй <code>GDK_BACKEND=x11 linva</code>. <a href="https://bugs.debian.org/1144670">Подробнее об ошибке GTK</a>.</p></details>
+        </article>
+        <article class="distro-card" aria-labelledby="fedora-title">
+          <div class="distro-heading"><span class="distro-mark distro-mark-rpm" aria-hidden="true">F</span><div class="distro-name"><h3 id="fedora-title">Fedora 45</h3><p>Linva 0.2.0 · .rpm · прежний выпуск</p></div><span class="package-badge">DNF</span></div>
+          <a class="download-button" href="/linva/downloads/experimental/linva-0.2.0-1.fc45.x86_64.rpm" download aria-label="Скачать прежний пакет Linva 0.2.0 для Fedora 45"><span>Linva 0.2.0</span><span class="download-format">.rpm <span aria-hidden="true">↓</span></span></a>
+          <details class="install-steps"><summary>Как установить</summary><p>Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-fedora">sudo dnf install ./linva-0.2.0-1.fc45.x86_64.rpm</code><button class="copy-command" data-copy="cmd-fedora" type="button" hidden aria-label="Скопировать команду установки для Fedora">Копировать</button></div></details>
+        </article>
+        <article class="distro-card" aria-labelledby="flatpak-title">
+          <div class="distro-heading"><span class="distro-mark distro-mark-flatpak" aria-hidden="true">F</span><div class="distro-name"><h3 id="flatpak-title">Flatpak</h3><p>Linva 0.2.0 · прежний выпуск</p></div><span class="package-badge">FLATPAK</span></div>
+          <a class="download-button" href="/linva/downloads/experimental/linva-0.2.0-test.flatpak" download aria-label="Скачать прежний пакет Linva 0.2.0 в формате Flatpak"><span>Linva 0.2.0</span><span class="download-format">.flatpak <span aria-hidden="true">↓</span></span></a>
+          <details class="install-steps"><summary>Как установить</summary><p>Если Flatpak и Flathub уже настроены, открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-flatpak">flatpak install --user ./linva-0.2.0-test.flatpak</code><button class="copy-command" data-copy="cmd-flatpak" type="button" hidden aria-label="Скопировать команду установки Flatpak">Копировать</button></div><p>При первом запуске Flatpak может скачать общую среду GNOME. Если Flathub ещё не подключён, <a href="https://flatpak.org/setup/">настрой его для своей системы</a>.</p></details>
+        </article>
+      </div>
+      <div class="install-footer">
+        <p>Rievy 0.3.0 — бета. Сейчас доступен пакет для Arch и CachyOS; остальные ссылки ведут на Linva 0.2.0. <a href="downloads/experimental/SHA256SUMS">Контрольные суммы</a><span aria-hidden="true"> · </span><a href="https://github.com/seyuga/seyuga.github.io/tree/main/rievy/source">Исходный код на GitHub</a><span aria-hidden="true"> · </span><a href="https://github.com/seyuga/seyuga.github.io/blob/main/rievy/source/CHANGELOG.md">Что нового</a></p>
+        <details class="old-releases"><summary>Предыдущие выпуски</summary><p><a href="/linva/downloads/archive/linva-0.1.9-1-x86_64.pkg.tar.zst">0.1.9</a> · <a href="/linva/downloads/archive/linva-0.1.8-1-x86_64.pkg.tar.zst">0.1.8</a> · <a href="/linva/downloads/archive/linva-0.1.7-1-x86_64.pkg.tar.zst">0.1.7</a> · <a href="/linva/downloads/archive/SHA256SUMS">SHA-256 архива</a></p></details>
+      </div>
+      <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>Rievy · бета 0.3.0</span><a href="https://seyuga.ru/">seyuga.ru</a></footer>
+  <script src="assets/js/script.js" defer></script>
+</body>
+</html>

@@ -582,10 +582,8 @@ h2 {
 .install-steps summary,
 .old-releases summary {
   min-height: 44px;
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  padding-block: 8px;
+  padding-block: 12px;
+  list-style-position: inside;
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
@@ -893,34 +891,6 @@ section[id] {
   :root {
     scroll-behavior: auto;
   }
-}
-
-.install-steps summary,
-.old-releases summary {
-  list-style: none;
-}
-
-.install-steps summary::-webkit-details-marker,
-.old-releases summary::-webkit-details-marker {
-  display: none;
-}
-
-.install-steps summary::before,
-.old-releases summary::before {
-  width: 0;
-  height: 0;
-  flex: none;
-  margin-right: 9px;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-  border-left: 5px solid currentColor;
-  content: "";
-  transform-origin: center;
-}
-
-.install-steps[open] > summary::before,
-.old-releases[open] > summary::before {
-  transform: rotate(90deg);
 }
 
 .install-steps summary:focus-visible,

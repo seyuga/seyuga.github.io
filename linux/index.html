@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="Практический курс Linux на русском. 32 задания с учебным терминалом, от первой команды до диагностики CachyOS.">
+  <title>Тренажёр Linux</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main" id="skip">Перейти к содержанию</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="#course"><span class="brand-mark" aria-hidden="true">&gt;_</span><span>Тренажёр Linux</span></a>
+      <nav class="tabs" aria-label="Разделы тренажёра">
+        <a href="#course" data-view="course">Курс</a>
+        <a href="#review" data-view="review">Повторение</a>
+        <a href="#cheatsheet" data-view="cheatsheet">Шпаргалка</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="main" tabindex="-1">
+    <noscript>Для работы учебного терминала включи JavaScript.</noscript>
+  </main>
+  <p class="sr-only" id="lesson-status" role="status" aria-live="polite"></p>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <h2>Твой прогресс</h2>
+        <p>Сохраняется в этом профиле браузера на этом адресе. Для переноса скачай JSON и загрузи его на другом устройстве.</p>
+        <p>Регистрация не нужна. Результаты и команды остаются на устройстве.</p>
+        <p id="storage-status" role="status"></p>
+      </div>
+      <div class="progress-actions">
+        <button class="button secondary" type="button" id="export">Скачать прогресс</button>
+        <button class="button secondary" type="button" id="import">Загрузить прогресс</button>
+        <input type="file" hidden accept=".json,application/json" id="import-file" aria-label="Выбрать файл прогресса">
+        <button class="button quiet danger" type="button" id="reset">Сбросить</button>
+      </div>
+    </div>
+  </footer>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog">
+      <h2 id="reset-title">Сбросить весь прогресс?</h2>
+      <p>Подтверждение удалит зачёты, сроки повторения и черновики тренажёра в этом браузере.</p>
+      <div class="button-row">
+        <button class="button secondary" value="cancel" autofocus>Отмена</button>
+        <button class="button primary" value="reset">Сбросить прогресс</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

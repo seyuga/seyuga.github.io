@@ -4,7 +4,7 @@
 
 Open tabs with saved file paths and their source encodings are restored on the next launch. Unsaved text in unnamed tabs is not backed up yet. UTF-8 is detected automatically; files with a UTF-8, UTF-16LE, or UTF-16BE byte-order mark open automatically. If the bytes cannot be decoded, choose from a broad set of common text encodings. The **View → Encoding** menu changes the encoding used when saving. Decoding uses a temporary UTF-8 cache on disk, so large legacy-encoded files do not need to be held entirely in RAM. Binary files and UTF-32 are not supported as editable text.
 
-The 0.4.0 packages currently linked from the website predate the latest local source changes. The current source is not published, and refreshed packages have not been built.
+Release `v0.4.0` contains package revision 2 for the current source. It adds immediate language switching, restoration of saved file tabs, and encoding selection for legacy text files. See the [verification notes](docs/verification.md) for the exact build scope and checks.
 
 [Website and downloads](https://seyuga.ru/tafi/) · [GitHub source](https://github.com/seyuga/seyuga.github.io/tree/main/tafi/source) · [Changelog](CHANGELOG.md) · [Verification notes](docs/verification.md)
 
@@ -41,7 +41,7 @@ The project license has not been selected yet. Do not redistribute modified buil
 
 Вкладки с путями к сохранённым файлам и их исходными кодировками восстановятся при следующем запуске. Незакреплённый текст в безымянных вкладках пока не сохраняется. UTF-8 определяется автоматически; файлы с BOM UTF-8, UTF-16LE или UTF-16BE открываются без выбора. Если байты не удаётся декодировать, редактор предложит выбрать одну из распространённых текстовых кодировок. Меню **Вид → Кодировка** задаёт формат при сохранении. Для старых кодировок редактор создаёт временную UTF-8-копию на диске, поэтому большой файл не загружается целиком в оперативную память. Двоичные файлы и UTF-32 как текст не поддерживаются.
 
-Пакеты 0.4.0, размещённые на сайте, старше последних локальных изменений исходного кода. Текущие изменения не опубликованы; новые пакеты не собирались.
+В релизе `v0.4.0` размещена ревизия пакетов 2 для актуального исходного кода. В неё вошли немедленная смена языка, восстановление сохранённых файловых вкладок и выбор кодировки для старых текстовых файлов. Точные сборки и проверки описаны в [заметках о проверке](docs/verification.md).
 
 [Website and downloads](https://seyuga.ru/tafi/) · [Source on GitHub](https://github.com/seyuga/seyuga.github.io/tree/main/tafi/source) · [Changelog](CHANGELOG.md) · [Verification notes](docs/verification.md)
 

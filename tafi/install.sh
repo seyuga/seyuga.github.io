@@ -18,11 +18,11 @@ if ! command -v pacman >/dev/null 2>&1 || [[ $(uname -m) != x86_64 ]]; then
   fail 'Этот пакет предназначен для Arch Linux и CachyOS на x86-64.' 'This package is for Arch Linux and CachyOS on x86-64.'
 fi
 
-filename='tafi-0.4.0-1-x86_64.pkg.tar.zst'
+filename='tafi-0.4.0-2-x86_64.pkg.tar.zst'
 package=$(mktemp --suffix=.pkg.tar.zst)
 checksums=$(mktemp)
 trap 'rm -f -- "$package" "$checksums"' EXIT
-base='https://seyuga.ru/tafi/downloads'
+base='https://github.com/seyuga/seyuga.github.io/releases/download/v0.4.0'
 if $russian; then printf '%s\n' 'Скачиваю tafi 0.4.0…'; else printf '%s\n' 'Downloading tafi 0.4.0…'; fi
 curl -fL "$base/$filename" -o "$package"
 curl -fsSL "$base/SHA256SUMS" -o "$checksums"

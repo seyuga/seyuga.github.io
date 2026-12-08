@@ -1,5 +1,5 @@
 Package	Download size (bytes)
-tafi-0.4.0-1-x86_64.pkg.tar.zst	584512
-tafi_0.4.0_ubuntu2404_amd64.deb	607154
-tafi_0.4.0_debian13_amd64.deb	576224
-tafi-0.4.0-1.fc45.x86_64.rpm	563677
+tafi-0.4.0-2-x86_64.pkg.tar.zst	787296
+tafi_0.4.0_ubuntu2404_amd64.deb	795886
+tafi_0.4.0_debian13_amd64.deb	746480
+tafi-0.4.0-2.fc45.x86_64.rpm	771430

@@ -65,7 +65,7 @@ window.editor-window popover modelbutton:hover,
 window.editor-window popover modelbutton:focus {
   background: @editor_tint;
   color: @editor_ink;
-  border-color: alpha(@editor_accent, 0.52);
+  border-color: alpha(@editor_accent, 0.45);
 }
 
 window.editor-window popover modelbutton check:checked {
@@ -76,7 +76,7 @@ window.editor-window popover modelbutton check:checked {
 
 window.editor-window notebook.editor-notebook > header.top {
   padding: 2px 6px 0;
-  border-bottom: 1px solid @editor_line;
+  border-bottom: 0.75px solid @editor_line;
 }
 
 notebook.editor-notebook > header.top > tabs {
@@ -86,7 +86,7 @@ notebook.editor-notebook > header.top > tabs {
 window.editor-window notebook.editor-notebook > header.top > tabs > tab {
   color: @editor_muted;
   background: mix(@editor_paper, @editor_ink, 0.07);
-  border: 1px solid transparent;
+  border: 0.75px solid transparent;
   border-bottom: none;
   border-radius: 11px 11px 0 0;
   box-shadow: none;
@@ -104,8 +104,8 @@ window.editor-window notebook.editor-notebook > header.top > tabs > tab:hover {
 window.editor-window notebook.editor-notebook > header.top > tabs > tab:checked {
   color: @editor_ink;
   background: @editor_paper;
-  border-color: alpha(@editor_accent, 0.70) alpha(@editor_accent, 0.30) @editor_paper;
-  border-bottom: 1px solid @editor_paper;
+  border-color: alpha(@editor_ink, 0.42) alpha(@editor_ink, 0.20) @editor_paper;
+  border-bottom: 0.75px solid @editor_paper;
   margin-bottom: -1px;
   box-shadow: 0 0 1px alpha(@editor_accent, 0.22);
 }
@@ -138,7 +138,7 @@ window.editor-window scrollbar slider:active {
 window.editor-window button:focus-visible,
 window.editor-window menubar > item:focus-visible,
 window.editor-window notebook.editor-notebook tab:focus-visible {
-  outline: 1px solid @editor_accent;
+  outline: 0.75px solid alpha(@editor_accent, 0.55);
   outline-offset: -2px;
 }
 
@@ -189,7 +189,7 @@ window.editor-window button:disabled.editor-icon {
 .editor-status {
   padding: 3px 6px;
   background: @editor_chrome;
-  border-top: 1px solid @editor_line;
+  border-top: 0.75px solid @editor_line;
 }
 
 window.editor-window .editor-status button.editor-find {
@@ -239,7 +239,7 @@ window.editor-window popover .status-option check:checked {
 .editor-find-panel {
   padding: 8px;
   background: @editor_chrome;
-  border: 1px solid @editor_line;
+  border: 0.75px solid @editor_line;
   border-radius: 12px;
   box-shadow: 0 5px 14px alpha(black, 0.20);
 }
@@ -250,7 +250,7 @@ window.editor-window .editor-find-panel entry {
   background: @editor_paper;
   color: @editor_ink;
   caret-color: @editor_accent;
-  border: 1px solid @editor_line;
+  border: 0.75px solid @editor_line;
   border-radius: 7px;
   box-shadow: none;
   outline: none;
@@ -258,11 +258,11 @@ window.editor-window .editor-find-panel entry {
 }
 
 window.editor-window .editor-find-panel entry:focus-within {
-  border-color: alpha(@editor_accent, 0.65);
+  border-color: alpha(@editor_accent, 0.48);
 }
 
 window.editor-window .editor-find-panel button {
-  border: 1px solid @editor_line;
+  border: 0.75px solid @editor_line;
   background: @editor_chrome;
   color: @editor_ink;
   box-shadow: none;

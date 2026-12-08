@@ -21,8 +21,8 @@
         <p class="version"><span class="version-dot"></span> Бета · Linux</p>
         <h1 id="title">Тексту нужно<br>немного места.</h1>
         <p class="lead">linva — лёгкий текстовый редактор для заметок, настроек и логов. Только то, что нужно для работы с текстом.</p>
-        <div class="actions"><a class="primary" href="linva-0.1.8-1-x86_64.pkg.tar.zst" download>Скачать для Linux</a><a class="secondary" href="#install">Как установить</a></div>
-        <p class="platform">CachyOS и Arch Linux · x86-64 · версия 0.1.8</p>
+        <div class="actions"><a class="primary" href="linva-0.1.9-1-x86_64.pkg.tar.zst" download>Скачать для Linux</a><a class="secondary" href="#install">Как установить</a></div>
+        <p class="platform">CachyOS и Arch Linux · x86-64 · версия 0.1.9</p>
       </div>
       <div class="editor" role="img" aria-label="Иллюстрация интерфейса linva: вкладки, текст и строка состояния">
         <div class="window-title"><span class="window-mark"><img src="icon.png" alt="" width="19" height="19"> linva</span><span class="window-controls">− &nbsp; □ &nbsp; ×</span></div>
@@ -43,15 +43,15 @@
         <p>Открой терминал, вставь команду и подтверди установку:</p>
         <div class="command-row"><code id="command-short">curl -fsSL https://seyuga.ru/linva/install.sh | bash</code><button class="copy-command" data-copy="command-short" type="button" hidden aria-label="Скопировать короткую команду">Копировать</button></div>
         <p>Команда скачивает и запускает <a href="install.sh">скрипт установки</a>. Он проверяет пакет и устанавливает его через pacman.</p>
-        <details><summary>Скачать пакет и установить вручную</summary><p><a href="linva-0.1.8-1-x86_64.pkg.tar.zst" download>Скачать пакет linva 0.1.8</a>. Открой терминал в папке с файлом и выполни:</p><div class="command-row"><code id="command-manual">sudo pacman -U ./linva-0.1.8-1-x86_64.pkg.tar.zst</code><button class="copy-command" data-copy="command-manual" type="button" hidden aria-label="Скопировать команду для скачанного пакета">Копировать</button></div></details>
-        <details><summary>Одна команда без скрипта</summary><p>Команда скачает пакет во временный файл и установит его:</p><div class="command-row"><code id="command-long">bash -c 'tmp=$(mktemp --suffix=.pkg.tar.zst) &amp;&amp; curl -fL https://seyuga.ru/linva/linva-0.1.8-1-x86_64.pkg.tar.zst -o "$tmp" &amp;&amp; sudo pacman -U "$tmp"'</code><button class="copy-command" data-copy="command-long" type="button" hidden aria-label="Скопировать команду без скрипта">Копировать</button></div></details>
+        <details><summary>Скачать пакет и установить вручную</summary><p><a href="linva-0.1.9-1-x86_64.pkg.tar.zst" download>Скачать пакет linva 0.1.9</a>. Открой терминал в папке с файлом и выполни:</p><div class="command-row"><code id="command-manual">sudo pacman -U ./linva-0.1.9-1-x86_64.pkg.tar.zst</code><button class="copy-command" data-copy="command-manual" type="button" hidden aria-label="Скопировать команду для скачанного пакета">Копировать</button></div></details>
+        <details><summary>Одна команда без скрипта</summary><p>Команда скачает пакет во временный файл и установит его:</p><div class="command-row"><code id="command-long">bash -c 'tmp=$(mktemp --suffix=.pkg.tar.zst) &amp;&amp; curl -fL https://seyuga.ru/linva/linva-0.1.9-1-x86_64.pkg.tar.zst -o "$tmp" &amp;&amp; sudo pacman -U "$tmp"'</code><button class="copy-command" data-copy="command-long" type="button" hidden aria-label="Скопировать команду без скрипта">Копировать</button></div></details>
         <p>После установки найди <strong>linva</strong> в меню приложений или запусти командой <code>linva</code>.</p>
         <p class="hash"><a href="SHA256SUMS">SHA-256 пакета</a> <span>·</span> <a href="https://github.com/seyuga/seyuga.github.io/tree/main/linva/source">Исходники на GitHub</a></p>
         <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
       </div>
     </section>
   </main>
-  <footer class="wrap footer"><span>linva · бета 0.1.8</span><a href="https://seyuga.ru/">seyuga.ru</a></footer>
+  <footer class="wrap footer"><span>linva · бета 0.1.9</span><a href="https://seyuga.ru/">seyuga.ru</a></footer>
   <script src="script.js" defer></script>
 </body>
 </html>

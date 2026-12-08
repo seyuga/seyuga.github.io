@@ -1,0 +1,46 @@
+name: Publish tafi 0.4.0 beta
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/tafi-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify published package files
+        run: |
+          set -euo pipefail
+          cd tafi/downloads
+          sha256sum --check SHA256SUMS
+          while IFS=$'\t' read -r package size; do
+            [ "$package" = "Package" ] && continue
+            test "$(stat -c %s "$package")" = "$size"
+          done < PACKAGE-SIZES.txt
+          install -d "$RUNNER_TEMP/tafi-release"
+          cp tafi-0.4.0-1-x86_64.pkg.tar.zst \
+            tafi_0.4.0_ubuntu2404_amd64.deb \
+            tafi_0.4.0_debian13_amd64.deb \
+            tafi-0.4.0-1.fc45.x86_64.rpm \
+            SHA256SUMS PACKAGE-SIZES.txt "$RUNNER_TEMP/tafi-release/"
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: tafi 0.4.0 beta
+          tag_name: v0.4.0
+          target_commitish: main
+          body_path: .github/TAFI-0.4.0.md
+          files: ${{ runner.temp }}/tafi-release/*
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

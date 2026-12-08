@@ -41,7 +41,43 @@
     </section>
     <section class="details wrap" id="about" aria-labelledby="about-title">
       <div class="details-title"><h2 id="about-title">Просто редактор.</h2><p>Без лишнего на экране.</p></div>
-      <div class="features"><div><h3>Несколько файлов</h3><p>Вкладки всегда под рукой. Несохранённые изменения отмечены точкой.</p></div><div><h3>Текст и большие логи</h3><p>Открывай, редактируй и ищи по всему файлу. Файлы 200 МБ проверены для Linva 0.2.0; Rievy 0.3.0 ещё не проходил отдельную проверку.</p></div><div><h3>Под твою систему</h3><p>Светлая или тёмная тема следует настройкам Linux. Нижнюю панель можно настроить.</p></div></div>
+      <div class="features"><div><h3>Несколько файлов</h3><p>Вкладки всегда под рукой. Несохранённые изменения отмечены точкой.</p></div><div><h3>Текст и большие логи</h3><p>Открывай, редактируй и ищи по всему файлу. На Rievy 0.3 проверены открытие, поиск, правка и сохранение логов размером 200 МБ и 1 ГБ.</p></div><div><h3>Под твою систему</h3><p>Светлая или тёмная тема следует настройкам Linux. Нижнюю панель можно настроить.</p></div></div>
+    </section>
+    <section class="benchmark wrap" aria-labelledby="benchmark-title">
+      <div class="benchmark-intro">
+        <p class="version"><span class="version-dot"></span> Замеры на CachyOS · KWin Wayland</p>
+        <h2 id="benchmark-title">Лёгкость — в цифрах.</h2>
+        <p>Пустая вкладка, одинаковая сессия для Rievy 0.3.0 и Kate.</p>
+      </div>
+      <div class="benchmark-grid">
+        <article class="benchmark-card" aria-labelledby="memory-title">
+          <h3 id="memory-title">Память · PSS</h3>
+          <div class="benchmark-row">
+            <span class="benchmark-name">Rievy</span>
+            <span class="benchmark-track" aria-hidden="true"><span style="width:58%"></span></span>
+            <strong>25,1&nbsp;МиБ</strong>
+          </div>
+          <div class="benchmark-row benchmark-kate">
+            <span class="benchmark-name">Kate</span>
+            <span class="benchmark-track" aria-hidden="true"><span style="width:100%"></span></span>
+            <strong>43,4&nbsp;МиБ</strong>
+          </div>
+        </article>
+        <article class="benchmark-card" aria-labelledby="startup-title">
+          <h3 id="startup-title">До появления окна</h3>
+          <div class="benchmark-row">
+            <span class="benchmark-name">Rievy</span>
+            <span class="benchmark-track" aria-hidden="true"><span style="width:48%"></span></span>
+            <strong>59&nbsp;мс</strong>
+          </div>
+          <div class="benchmark-row benchmark-kate">
+            <span class="benchmark-name">Kate</span>
+            <span class="benchmark-track" aria-hidden="true"><span style="width:100%"></span></span>
+            <strong>123&nbsp;мс</strong>
+          </div>
+        </article>
+      </div>
+      <p class="benchmark-footnote">Медиана 6 повторных запусков после первого. PSS учитывает долю общих библиотек; цифры меняются в зависимости от системы и открытых документов.</p>
     </section>
     <section class="install wrap" id="install" aria-labelledby="install-title">
       <div class="install-intro">

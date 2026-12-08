@@ -9,10 +9,14 @@
 - `tafi --help` displays English with `LC_ALL=C` and Russian with `LC_ALL=ru_RU.UTF-8`. `tafi --version` prints `tafi 0.4.0` in both environments.
 - SHA-256 for the Arch package matches the download manifest.
 
-## Distribution checks still running
+## Distribution checks completed
 
-Ubuntu 24.04, Debian 13, and Fedora 45 packages are built, installed, and launched by the GitHub Actions workflow in matching images. The release page and website download list are updated after those jobs complete. These container checks use X11 and do not replace testing on physical installations.
+GitHub Actions run [47939894436](https://github.com/seyuga/seyuga.github.io/actions/runs/47939894436) built, installed, and launched the Ubuntu 24.04, Debian 13, and Fedora 45 packages in matching images. Each job also ran the English and Russian CLI checks. All three jobs and package publication succeeded.
+
+The live [tafi download page](https://seyuga.ru/tafi/) lists all four x86-64 packages. The four downloaded files were checked against the live SHA-256 manifest; all hashes matched. The official [0.4.0 beta release](https://github.com/seyuga/seyuga.github.io/releases/tag/v0.4.0) contains all four packages, checksums, and package sizes. The old `/rievy/` and `/linva/` page URLs redirect to tafi.
+
+The container smoke tests use X11 and do not replace testing on physical installations.
 
 ## Not included in this release
 
-Flatpak is intentionally not shipped because the project license has not been selected. Debian Wayland behavior may vary with GTK and compositor versions; the CI smoke test uses X11.
+Flatpak is not a supported target in this release, and its build files are excluded until the project license is selected. Debian Wayland behavior may vary with GTK and compositor versions; the CI smoke test uses X11.

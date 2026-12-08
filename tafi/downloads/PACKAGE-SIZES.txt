@@ -1,3 +1,5 @@
 Package	Download size (bytes)
 tafi-0.4.0-1-x86_64.pkg.tar.zst	584512
-Ubuntu 24.04, Debian 13, and Fedora 45 packages will appear after the first successful package workflow.
+tafi_0.4.0_ubuntu2404_amd64.deb	607154
+tafi_0.4.0_debian13_amd64.deb	576224
+tafi-0.4.0-1.fc45.x86_64.rpm	563677

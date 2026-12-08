@@ -93,3 +93,21 @@
 @media(prefers-reduced-motion:reduce){.preview-figure .editor,.distro-card,.download-button{transition:none}.preview-figure:hover .editor,.distro-card:hover,.download-button:hover{transform:none}}
 
 .download-button,.copy-command,.install-steps summary,.old-releases summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+
+/* Проверяемые показатели Rievy и Kate */
+.benchmark{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:54px;row-gap:15px;padding-block:64px 72px}
+.benchmark-intro h2{margin-top:14px;font-size:clamp(29px,3vw,40px);line-height:1.12;letter-spacing:-.045em;font-weight:650}
+.benchmark-intro>p:last-child{margin-top:12px;color:var(--muted);font-size:14px;line-height:1.65}
+.benchmark-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-self:center}
+.benchmark-card{min-width:0;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.benchmark-card h3{margin-bottom:17px;font-size:13px;font-weight:650}
+.benchmark-row{display:grid;grid-template-columns:42px minmax(36px,1fr) max-content;align-items:center;gap:8px;margin-top:12px;font-size:11px}
+.benchmark-name{color:var(--muted)}
+.benchmark-row strong{font:600 11px/1.2 ui-monospace,"DejaVu Sans Mono",monospace;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.benchmark-track{height:5px;overflow:hidden;border-radius:999px;background:var(--line)}
+.benchmark-track>span{display:block;height:100%;border-radius:inherit;background:var(--rose)}
+.benchmark-kate .benchmark-track>span{background:var(--muted);opacity:.7}
+.benchmark-footnote{grid-column:2;color:var(--muted);font-size:11px;line-height:1.55}
+@media(max-width:850px){.benchmark{grid-template-columns:1fr;gap:22px;padding-block:54px 60px}.benchmark-grid{max-width:760px;width:100%}.benchmark-footnote{grid-column:1}}
+@media(max-width:560px){.benchmark-grid{grid-template-columns:1fr;gap:10px}.benchmark-card{padding:14px}.benchmark{padding-block:48px 52px}}

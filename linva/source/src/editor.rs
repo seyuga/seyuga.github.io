@@ -9,6 +9,7 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 mod find;
+mod reorder;
 mod status;
 
 use find::FindPanel;
@@ -246,6 +247,9 @@ pub struct Workspace {
 
 impl Workspace {
     pub fn new(app: &gtk::Application) -> Rc<Self> {
+        if let Some(settings) = gtk::Settings::default() {
+            settings.set_gtk_error_bell(false);
+        }
         let stylesheet = gtk::CssProvider::new();
         stylesheet.load_from_data(include_str!("editor.css"));
         let window = gtk::ApplicationWindow::builder()
@@ -272,7 +276,7 @@ impl Workspace {
         menu.add_css_class("editor-menu");
         column.append(&menu);
 
-        let search_row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        let search_row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         let query = gtk::Entry::builder()
             .placeholder_text("Найти в документе")
             .width_chars(12)
@@ -308,7 +312,7 @@ impl Workspace {
         search_row.append(&query);
         search_row.append(&find_previous);
         search_row.append(&find_next);
-        let search = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        let search = gtk::Box::new(gtk::Orientation::Vertical, 3);
         search.append(&search_row);
         search.append(&feedback);
 
@@ -327,7 +331,8 @@ impl Workspace {
         }
         let find_panel = FindPanel::new(&notebook, &search);
         column.append(find_panel.widget());
-        let status = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        // Collapsed fields must not leave the Box's inter-child spacing behind.
+        let status = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         status.add_css_class("editor-status");
         let progress = gtk::Label::new(None);
         progress.add_css_class("editor-progress");
@@ -839,12 +844,14 @@ impl Workspace {
         });
     }
 
-    fn finish_close(self: &Rc<Self>, tab: &Rc<Tab>) {
-        self.remove_tab(tab);
-        if self.tabs.borrow().is_empty() {
-            self.add_tab(Document::empty(), String::new());
+    fn finish_close(&self, tab: &Rc<Tab>) {
+        let last_tab = matches!(self.tabs.borrow().as_slice(), [only] if Rc::ptr_eq(only, tab));
+        if last_tab {
+            self.close_now();
+        } else {
+            self.remove_tab(tab);
+            self.refresh();
         }
-        self.refresh();
     }
 
     fn confirm_window_close(self: &Rc<Self>) -> glib::Propagation {
@@ -1160,7 +1167,7 @@ impl Workspace {
             let weak = Rc::downgrade(state);
             glib::idle_add_local_once(move || {
                 if let Some(state) = weak.upgrade() {
-                    state.status.open_settings(16);
+                    state.status.open_settings();
                 }
             });
         });

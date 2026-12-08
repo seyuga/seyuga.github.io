@@ -93,7 +93,7 @@ window.editor-window notebook.editor-notebook > header.top > tabs > tab {
   margin: 0 2px 0 0;
   padding: 2px 5px 2px 8px;
   min-height: 24px;
-  transition: none;
+  transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
 }
 
 window.editor-window notebook.editor-notebook > header.top > tabs > tab:hover {
@@ -128,6 +128,10 @@ window.editor-window text selection,
 window.editor-window entry selection {
   background: mix(@editor_paper, @editor_ink, 0.28);
   color: @theme_text_color;
+}
+
+window.editor-window scrollbar slider {
+  transition: background-color 140ms ease-out;
 }
 
 window.editor-window scrollbar slider:hover,
@@ -187,6 +191,7 @@ window.editor-window button:disabled.editor-icon {
 }
 
 .editor-status {
+  min-height: 25px;
   padding: 3px 6px;
   background: @editor_chrome;
   border-top: 0.75px solid @editor_line;
@@ -198,11 +203,11 @@ window.editor-window .editor-status button.editor-find {
 }
 
 .editor-status-field {
-  margin-right: 4px;
   padding: 2px 6px;
   border-radius: 6px;
   background-color: transparent;
   color: @editor_muted;
+  transition: color 140ms ease-out, background-color 140ms ease-out;
 }
 
 .editor-progress, .editor-search-info {
@@ -212,10 +217,6 @@ window.editor-window .editor-status button.editor-find {
 .editor-gutter {
   background-color: mix(@editor_paper, @editor_ink, 0.038);
   color: @editor_muted;
-}
-
-.status-options-list {
-  padding: 2px;
 }
 
 window.editor-window popover .status-option {
@@ -237,41 +238,48 @@ window.editor-window popover .status-option check:checked {
 }
 
 .editor-find-panel {
-  padding: 8px;
-  background: @editor_chrome;
+  padding: 4px 6px;
+  background: mix(@editor_chrome, @editor_ink, 0.04);
   border: 0.75px solid @editor_line;
-  border-radius: 12px;
-  box-shadow: 0 5px 14px alpha(black, 0.20);
+  border-radius: 9px;
+  box-shadow: 0 2px 8px alpha(black, 0.12);
 }
 
 window.editor-window .editor-find-panel entry {
-  min-height: 34px;
-  padding: 1px 9px;
-  background: @editor_paper;
+  min-height: 32px;
+  padding: 1px 5px;
+  background: transparent;
   color: @editor_ink;
   caret-color: @editor_accent;
   border: 0.75px solid @editor_line;
-  border-radius: 7px;
+  border-radius: 5px;
   box-shadow: none;
   outline: none;
-  transition: border-color 140ms ease-out;
-}
-
-window.editor-window .editor-find-panel entry:focus-within {
-  border-color: alpha(@editor_accent, 0.48);
-}
-
-window.editor-window .editor-find-panel button {
-  border: 0.75px solid @editor_line;
-  background: @editor_chrome;
-  color: @editor_ink;
-  box-shadow: none;
   transition: background-color 140ms ease-out, border-color 140ms ease-out;
 }
 
-window.editor-window .editor-find-panel button:hover {
+window.editor-window .editor-find-panel entry:focus-within {
+  border-color: alpha(@editor_accent, 0.62);
+  background: alpha(@editor_accent, 0.035);
+}
+
+window.editor-window .editor-find-panel button {
+  min-width: 23px;
+  min-height: 23px;
+  padding: 1px;
+  border: 0.75px solid @editor_line;
+  border-radius: 5px;
+  background: transparent;
+  color: @editor_muted;
+  box-shadow: none;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+
+window.editor-window .editor-find-panel button:hover,
+window.editor-window .editor-find-panel button:focus-visible {
   background: @editor_tint;
-  border-color: @editor_accent;
+  border-color: alpha(@editor_ink, 0.30);
+  color: @editor_ink;
 }
 
 
@@ -279,17 +287,75 @@ window.editor-window popover modelbutton:selected,
 window.editor-window popover modelbutton:active { background: @editor_tint; color: @editor_ink; }
 
 
-.status-options contents { padding: 8px; }
-.status-heading { font-weight: bold; padding: 3px 7px 0; }
-.status-hint { color: @editor_muted; font-size: 0.9em; padding: 0 7px 5px; }
-.status-row { border-radius: 6px; }
-.status-row:hover { background: mix(@editor_chrome, @editor_ink, 0.06); }
-.status-drag-handle { color: @editor_muted; padding: 2px 6px; }
-window.editor-window popover button.status-move {
-  min-width: 24px; min-height: 24px; padding: 1px; border: 0; box-shadow: none;
-  background: transparent; color: @editor_muted;
+.status-options contents { padding: 6px; }
+.status-heading { font-weight: 600; padding: 2px 4px 5px; }
+.status-row {
+  min-height: 22px;
+  border-radius: 5px;
+  transition: background-color 180ms ease-out;
 }
-window.editor-window popover button.status-move:hover { background: @editor_tint; color: @editor_ink; }
-window.editor-window popover button.status-move:disabled { opacity: 0.3; }
+.status-row:hover { background: alpha(@editor_ink, 0.045); }
+window.editor-window popover .status-row.status-drop-slot {
+  background-color: @editor_tint;
+  box-shadow: inset 0 0 0 1px alpha(@editor_accent, 0.76);
+}
+window.editor-window popover .status-row.status-drop-slot > * { opacity: 0; }
 
-window.editor-window popover button.status-reset { margin: 5px 3px 1px; min-height: 25px; }
+.status-drag-label {
+  background-color: @editor_chrome;
+  color: @editor_ink;
+  box-shadow: inset 0 0 0 1px alpha(@editor_accent, 0.7);
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+.status-drag-handle {
+  color: @editor_muted;
+  opacity: 0.45;
+  padding: 1px 3px;
+  transition: opacity 140ms ease-out;
+}
+.status-row:hover .status-drag-handle,
+.status-row:focus-within .status-drag-handle { opacity: 0.9; }
+window.editor-window popover checkbutton.status-option {
+  min-height: 21px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+window.editor-window popover checkbutton.status-option check {
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+window.editor-window popover button.status-move {
+  min-width: 22px; min-height: 22px; padding: 0; border: 1px solid transparent; box-shadow: none;
+  border-radius: 4px; opacity: 0; background: transparent; color: @editor_muted;
+  transition: opacity 120ms ease-out, background-color 120ms ease-out, color 120ms ease-out;
+}
+window.editor-window popover .status-row:hover button.status-move,
+window.editor-window popover .status-row:focus-within button.status-move { opacity: 0.72; }
+window.editor-window popover button.status-move:hover,
+window.editor-window popover button.status-move:focus-visible { opacity: 1; background: @editor_tint; color: @editor_ink; }
+window.editor-window popover .status-row:hover button.status-move:disabled,
+window.editor-window popover .status-row:focus-within button.status-move:disabled { opacity: 0.22; }
+
+window.editor-window popover button.status-reset {
+  margin: 3px 2px 0;
+  min-height: 23px;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+window.editor-window button.editor-tab-close:active,
+window.editor-window button.editor-icon:active,
+window.editor-window .editor-status button:active,
+window.editor-window popover button.status-move:active,
+window.editor-window popover button.status-reset:active {
+  background-color: mix(@editor_chrome, @editor_accent, 0.28);
+}
+
+window.editor-window popover button.status-reset:hover {
+  background-color: @editor_tint;
+}
+
+window.editor-window popover .status-row.status-drop-slot button.status-move,
+window.editor-window popover .status-row.status-drop-slot button.status-move:disabled {
+  opacity: 0;
+}

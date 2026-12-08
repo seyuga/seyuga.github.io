@@ -1,4 +1,4 @@
-use super::Workspace;
+use super::{Workspace, reorder::ReorderList};
 use gtk::{gdk, gio, glib, prelude::*};
 use std::cell::{Cell, RefCell};
 use std::io::{self, Write};
@@ -33,13 +33,24 @@ struct Field {
     enabled: Cell<bool>,
 }
 
+struct RowDrag {
+    key: &'static str,
+    pointer_y: Option<f64>,
+    slot: Option<usize>,
+}
+
 pub struct Status {
     settings: glib::KeyFile,
     path: PathBuf,
     fields: Vec<Field>,
     order: RefCell<Vec<&'static str>>,
     bar: gtk::Box,
-    list: gtk::Box,
+    list: ReorderList,
+    scroll: gtk::ScrolledWindow,
+    drag: RefCell<Option<RowDrag>>,
+    scrolling: Cell<bool>,
+    drag_overlay: gtk::Fixed,
+    drag_label: gtk::Label,
     reset: gtk::Button,
     popover: gtk::Popover,
 }
@@ -57,21 +68,13 @@ impl Status {
         let settings = glib::KeyFile::new();
         let _ = settings.load_from_file(&path, glib::KeyFileFlags::NONE);
         let old_position = settings.boolean(GROUP, "position").ok();
-        let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        list.add_css_class("status-options-list");
-        let content = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        let list = ReorderList::new();
+        list.set_margin_start(2);
+        list.set_margin_end(2);
+        let content = gtk::Box::new(gtk::Orientation::Vertical, 2);
         let heading = gtk::Label::new(Some("Нижняя панель"));
-        heading.set_xalign(0.0);
         heading.add_css_class("status-heading");
-        let hint = gtk::Label::new(Some("Перетащи строку или используй стрелки"));
-        hint.set_xalign(0.0);
-        hint.add_css_class("status-hint");
         content.append(&heading);
-        content.append(&hint);
-        let alignment = gtk::Label::new(Some("Свободное место разделяет левую и правую части"));
-        alignment.set_xalign(0.0);
-        alignment.add_css_class("status-hint");
-        content.append(&alignment);
         let scroll = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .vscrollbar_policy(gtk::PolicyType::Automatic)
@@ -80,8 +83,19 @@ impl Status {
             .propagate_natural_height(true)
             .child(&list)
             .build();
-        content.append(&scroll);
-        let reset = gtk::Button::with_label("Вернуть порядок по умолчанию");
+        let overlay = gtk::Overlay::new();
+        overlay.set_child(Some(&scroll));
+        let drag_overlay = gtk::Fixed::new();
+        drag_overlay.set_can_target(false);
+        overlay.add_overlay(&drag_overlay);
+        overlay.set_clip_overlay(&drag_overlay, true);
+        let drag_label = gtk::Label::new(None);
+        drag_label.add_css_class("status-drag-label");
+        drag_label.set_can_target(false);
+        drag_label.set_visible(false);
+        drag_overlay.put(&drag_label, 0.0, 0.0);
+        content.append(&overlay);
+        let reset = gtk::Button::with_label("Сбросить порядок");
         reset.add_css_class("status-reset");
         content.append(&reset);
         let mut order = Vec::new();
@@ -152,6 +166,9 @@ impl Status {
                     let label = gtk::Label::new(Some(title));
                     label.set_xalign(0.0);
                     label.set_hexpand(true);
+                    label.set_tooltip_text(Some(
+                        "Разделяет элементы нижней панели на левую и правую части",
+                    ));
                     row.append(&label);
                 } else {
                     let option = gtk::CheckButton::with_label(title);
@@ -185,12 +202,27 @@ impl Status {
                 }
             })
             .collect();
-        let popover = gtk::Popover::builder()
+        let content_reveal = gtk::Revealer::builder()
+            .transition_type(gtk::RevealerTransitionType::Crossfade)
+            .transition_duration(145)
             .child(&content)
+            .build();
+        let popover = gtk::Popover::builder()
+            .child(&content_reveal)
             .position(gtk::PositionType::Top)
             .has_arrow(false)
             .build();
         popover.add_css_class("status-options");
+        popover.connect_map(|popover| {
+            if let Some(reveal) = popover.child().and_downcast::<gtk::Revealer>() {
+                reveal.set_reveal_child(true);
+            }
+        });
+        popover.connect_unmap(|popover| {
+            if let Some(reveal) = popover.child().and_downcast::<gtk::Revealer>() {
+                reveal.set_reveal_child(false);
+            }
+        });
         popover.set_parent(bar);
         let status = Self {
             settings,
@@ -199,6 +231,11 @@ impl Status {
             order: RefCell::new(order),
             bar: bar.clone(),
             list,
+            scroll,
+            drag: RefCell::new(None),
+            scrolling: Cell::new(false),
+            drag_overlay,
+            drag_label,
             reset,
             popover,
         };
@@ -209,37 +246,48 @@ impl Status {
     fn apply_order(&self) {
         let order = self.order.borrow();
         let mut previous = None;
-        let mut previous_row = None;
         for (index, key) in order.iter().enumerate() {
-            let field = self
-                .fields
-                .iter()
-                .find(|field| field.key == *key)
-                .expect("valid field order");
+            let field = &self.fields[self.index(key)];
             self.bar.reorder_child_after(&field.reveal, previous);
-            self.list.reorder_child_after(&field.row, previous_row);
             field.up.set_sensitive(index > 0);
             field.down.set_sensitive(index + 1 < order.len());
             previous = Some(&field.reveal);
-            previous_row = Some(&field.row);
         }
+        self.arrange(&order, true);
+    }
+
+    fn index(&self, key: &str) -> usize {
+        self.fields
+            .iter()
+            .position(|field| field.key == key)
+            .unwrap()
+    }
+
+    fn arrange(&self, order: &[&str], commit: bool) {
+        self.list
+            .arrange(order.iter().map(|key| self.index(key)).collect(), commit);
+    }
+
+    fn moved_order(&self, key: &str, target: usize) -> Option<Vec<&'static str>> {
+        let mut order = self.order.borrow().clone();
+        let from = order.iter().position(|item| *item == key)?;
+        let target = target.min(order.len() - 1);
+        let item = order.remove(from);
+        order.insert(target, item);
+        Some(order)
     }
 
     fn move_field(&self, key: &str, target: usize) -> io::Result<()> {
-        let mut new_order = self.order.borrow().clone();
-        let Some(from) = new_order.iter().position(|item| *item == key) else {
-            return Ok(());
-        };
-        let target = target.min(new_order.len() - 1);
-        if from == target {
-            return Ok(());
+        if let Some(order) = self.moved_order(key, target) {
+            self.save_order(order)?;
         }
-        let item = new_order.remove(from);
-        new_order.insert(target, item);
-        self.save_order(new_order)
+        Ok(())
     }
 
     fn save_order(&self, new_order: Vec<&'static str>) -> io::Result<()> {
+        if *self.order.borrow() == new_order {
+            return Ok(());
+        }
         let old = self.settings.string(GROUP, "order").ok();
         self.settings
             .set_string(GROUP, "order", &new_order.join(","));
@@ -254,6 +302,198 @@ impl Status {
         self.order.replace(new_order);
         self.apply_order();
         Ok(())
+    }
+
+    fn begin_drag(&self, key: &'static str) {
+        self.drag.replace(Some(RowDrag {
+            key,
+            pointer_y: None,
+            slot: None,
+        }));
+    }
+
+    fn update_drag(&self, pointer_y: f64) -> Option<usize> {
+        let mut active = self.drag.borrow_mut();
+        let drag = active.as_mut()?;
+        let adjustment = self.scroll.vadjustment();
+        drag.pointer_y = Some(pointer_y);
+        let y = pointer_y + adjustment.value();
+        let slot =
+            ((y / f64::from(self.list.row_height())).floor() as usize).min(self.fields.len() - 1);
+        if drag.slot != Some(slot) {
+            drag.slot = Some(slot);
+            self.fields[self.index(drag.key)]
+                .row
+                .add_css_class("status-drop-slot");
+            if let Some(order) = self.moved_order(drag.key, slot) {
+                self.arrange(&order, false);
+            }
+        }
+        Some(slot)
+    }
+
+    fn clear_preview(&self) {
+        self.drag_label.set_visible(false);
+        if let Some(drag) = self.drag.borrow_mut().as_mut() {
+            drag.pointer_y = None;
+            drag.slot = None;
+            self.fields[self.index(drag.key)]
+                .row
+                .remove_css_class("status-drop-slot");
+        }
+        self.arrange(&self.order.borrow(), false);
+    }
+
+    fn finish_drag(&self, key: &str, y: f64) -> io::Result<bool> {
+        if !self
+            .drag
+            .borrow()
+            .as_ref()
+            .is_some_and(|drag| drag.key == key)
+        {
+            return Ok(false);
+        }
+        let target = self.update_drag(y).expect("an internal drag is active");
+        let result = self.move_field(key, target);
+        self.clear_preview();
+        self.drag.take();
+        result.map(|()| true)
+    }
+
+    fn connect_drag(state: &Rc<Workspace>) {
+        let gesture = gtk::GestureDrag::builder()
+            .button(gdk::BUTTON_PRIMARY)
+            .propagation_phase(gtk::PropagationPhase::Capture)
+            .build();
+        let weak = Rc::downgrade(state);
+        gesture.connect_drag_begin(move |gesture, x, y| {
+            let Some(state) = weak.upgrade() else { return };
+            let status = &state.status;
+            let point = gtk::graphene::Point::new(x as f32, y as f32);
+            let field = status.fields.iter().find(|field| {
+                field
+                    .handle
+                    .compute_bounds(&status.scroll)
+                    .is_some_and(|bounds| bounds.contains_point(&point))
+            });
+            if let Some(field) = field {
+                status.begin_drag(field.key);
+                status
+                    .drag_label
+                    .set_label(FIELDS[status.index(field.key)].1);
+                gesture.set_state(gtk::EventSequenceState::Claimed);
+            } else {
+                gesture.set_state(gtk::EventSequenceState::Denied);
+            }
+        });
+        let weak = Rc::downgrade(state);
+        gesture.connect_drag_update(move |gesture, dx, dy| {
+            let (Some(state), Some((x, y))) = (weak.upgrade(), gesture.start_point()) else {
+                return;
+            };
+            let status = &state.status;
+            if !status.drag_label.is_visible() && dx.abs().max(dy.abs()) < 4.0 {
+                return;
+            }
+            if status.update_drag(y + dy).is_some() {
+                status.drag_label.set_visible(true);
+                let (_, width, _, _) = status.drag_label.measure(gtk::Orientation::Horizontal, -1);
+                let label_x =
+                    (x + dx + 12.0).clamp(0.0, f64::from((status.scroll.width() - width).max(0)));
+                let label_y = (y + dy + 8.0).clamp(0.0, f64::from(status.scroll.height()));
+                status
+                    .drag_overlay
+                    .move_(&status.drag_label, label_x, label_y);
+                Self::scroll_during_drag(&state);
+            }
+        });
+        let weak = Rc::downgrade(state);
+        gesture.connect_drag_end(move |gesture, dx, dy| {
+            let Some(state) = weak.upgrade() else { return };
+            let status = &state.status;
+            let key = status.drag.borrow().as_ref().map(|drag| drag.key);
+            if let (Some(key), Some((x, y))) = (key, gesture.start_point())
+                && status.drag_label.is_visible()
+                && (0.0..f64::from(status.scroll.width())).contains(&(x + dx))
+                && (0.0..f64::from(status.scroll.height())).contains(&(y + dy))
+                && let Err(error) = status.finish_drag(key, y + dy)
+            {
+                state.error("Не удалось сохранить порядок панели", &error);
+            }
+            status.cancel_drag();
+        });
+        let weak = Rc::downgrade(state);
+        gesture.connect_cancel(move |_, _| {
+            if let Some(state) = weak.upgrade() {
+                state.status.cancel_drag();
+            }
+        });
+        state.status.scroll.add_controller(gesture);
+
+        let keys = gtk::EventControllerKey::new();
+        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let weak = Rc::downgrade(state);
+        keys.connect_key_pressed(move |_, key, _, _| {
+            if key == gdk::Key::Escape
+                && let Some(state) = weak.upgrade()
+                && state.status.drag.borrow().is_some()
+            {
+                state.status.cancel_drag();
+                return glib::Propagation::Stop;
+            }
+            glib::Propagation::Proceed
+        });
+        state.status.popover.add_controller(keys);
+        let weak = Rc::downgrade(state);
+        state.status.popover.connect_closed(move |_| {
+            if let Some(state) = weak.upgrade() {
+                state.status.cancel_drag();
+            }
+        });
+    }
+
+    fn cancel_drag(&self) {
+        if self.drag.borrow().is_some() {
+            self.clear_preview();
+            self.drag.take();
+        }
+    }
+
+    fn scroll_during_drag(state: &Rc<Workspace>) {
+        if state.status.scrolling.replace(true) {
+            return;
+        }
+        let weak = Rc::downgrade(state);
+        let last_frame = Cell::new(0);
+        state.status.scroll.add_tick_callback(move |_, clock| {
+            let Some(state) = weak.upgrade() else {
+                return glib::ControlFlow::Break;
+            };
+            let status = &state.status;
+            let y = status
+                .drag
+                .borrow()
+                .as_ref()
+                .and_then(|drag| drag.pointer_y);
+            let Some(y) = y else {
+                status.scrolling.set(false);
+                return glib::ControlFlow::Break;
+            };
+            let adj = status.scroll.vadjustment();
+            let edge = 26.0_f64.min(adj.page_size() / 3.0);
+            let proximity =
+                (y - (adj.page_size() - edge)).clamp(0.0, edge) - (edge - y).clamp(0.0, edge);
+            let now = clock.frame_time();
+            let elapsed = (now - last_frame.replace(now)).clamp(0, 40_000);
+            if proximity != 0.0 {
+                let old = adj.value();
+                adj.set_value(old + proximity * 15.0 * elapsed as f64 / 1_000_000.0);
+                if adj.value() != old {
+                    status.update_drag(y);
+                }
+            }
+            glib::ControlFlow::Continue
+        });
     }
 
     pub fn enabled(&self, key: &str) -> bool {
@@ -277,13 +517,13 @@ impl Status {
         self.settings.boolean(VIEW, "line-numbers").unwrap_or(false)
     }
 
-    pub fn open_settings(&self, x: i32) {
-        self.popover.set_pointing_to(Some(&gdk::Rectangle::new(
-            x.clamp(0, self.bar.width()),
-            0,
-            1,
-            1,
-        )));
+    pub fn open_settings(&self) {
+        if let Some(root) = self.bar.root().and_downcast::<gtk::Window>() {
+            self.scroll
+                .set_max_content_height((root.height() - 112).clamp(100, 360));
+        }
+        self.popover
+            .set_pointing_to(Some(&gdk::Rectangle::new(0, 0, self.bar.width(), 1)));
         self.popover.popup();
     }
 
@@ -330,43 +570,24 @@ impl Status {
                                 .position(|item| *item == key)
                                 .and_then(|index| index.checked_add_signed(step))
                         };
-                        if let Some(target) = target
-                            && let Err(error) = state.status.move_field(key, target)
-                        {
-                            state.error("Не удалось сохранить порядок панели", &error);
+                        if let Some(target) = target {
+                            if let Err(error) = state.status.move_field(key, target) {
+                                state.error("Не удалось сохранить порядок панели", &error);
+                                return;
+                            }
+                            let height = f64::from(state.status.list.row_height());
+                            let top = target as f64 * height;
+                            state
+                                .status
+                                .scroll
+                                .vadjustment()
+                                .clamp_page(top, top + height);
                         }
                     }
                 });
             }
-            let drag = gtk::DragSource::new();
-            drag.set_actions(gdk::DragAction::MOVE);
-            drag.connect_prepare(move |_, _, _| {
-                Some(gdk::ContentProvider::for_value(&key.to_value()))
-            });
-            field.handle.add_controller(drag);
-            let drop = gtk::DropTarget::new(String::static_type(), gdk::DragAction::MOVE);
-            let weak = Rc::downgrade(state);
-            drop.connect_drop(move |_, value, _, _| {
-                let (Some(state), Ok(source)) = (weak.upgrade(), value.get::<String>()) else {
-                    return false;
-                };
-                let target = {
-                    state
-                        .status
-                        .order
-                        .borrow()
-                        .iter()
-                        .position(|item| *item == key)
-                };
-                let Some(target) = target else { return false };
-                if let Err(error) = state.status.move_field(&source, target) {
-                    state.error("Не удалось сохранить порядок панели", &error);
-                    return false;
-                }
-                true
-            });
-            field.row.add_controller(drop);
         }
+        Self::connect_drag(state);
         let weak = Rc::downgrade(state);
         state.status.reset.connect_clicked(move |_| {
             if let Some(state) = weak.upgrade() {
@@ -405,10 +626,10 @@ impl Status {
             .build();
         gesture.set_propagation_phase(gtk::PropagationPhase::Capture);
         let weak = Rc::downgrade(state);
-        gesture.connect_pressed(move |gesture, _, x, _| {
+        gesture.connect_pressed(move |gesture, _, _, _| {
             if let Some(state) = weak.upgrade() {
                 gesture.set_state(gtk::EventSequenceState::Claimed);
-                state.status.open_settings(x.round() as i32);
+                state.status.open_settings();
             }
         });
         state.status.bar.add_controller(gesture);
@@ -449,7 +670,7 @@ impl Status {
     }
 
     #[cfg(test)]
-    pub(super) fn option_list(&self) -> &gtk::Box {
+    pub(super) fn option_list(&self) -> &ReorderList {
         &self.list
     }
 
@@ -459,20 +680,24 @@ impl Status {
     }
 
     #[cfg(test)]
-    pub(super) fn simulate_drop(&self, source: &str, target: &str) -> bool {
-        let field = self
-            .fields
+    pub(super) fn simulate_drop(&self, source: &'static str, target: &str) -> bool {
+        let slot = self
+            .order
+            .borrow()
             .iter()
-            .find(|field| field.key == target)
+            .position(|key| *key == target)
             .unwrap();
-        let controllers = field.row.observe_controllers();
-        for index in 0..controllers.n_items() {
-            if let Some(drop) = controllers.item(index).and_downcast::<gtk::DropTarget>() {
-                let value = glib::value::BoxedValue(source.to_value());
-                return drop.emit_by_name::<bool>("drop", &[&value, &0.0_f64, &0.0_f64]);
-            }
-        }
-        false
+        let y = (slot as f64 + 0.5) * f64::from(self.list.row_height());
+        self.begin_drag(source);
+        let original = self.keys();
+        assert_eq!(self.update_drag(y), Some(slot));
+        assert!(
+            self.fields[self.index(source)]
+                .row
+                .has_css_class("status-drop-slot")
+        );
+        assert_eq!(self.keys(), original);
+        self.finish_drag(source, y).unwrap()
     }
 
     #[cfg(test)]

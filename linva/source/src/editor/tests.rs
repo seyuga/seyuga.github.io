@@ -3,13 +3,12 @@ use std::fs::File;
 use std::io::{BufWriter, Read, Seek, SeekFrom, Write};
 use std::time::Instant;
 
+#[track_caller]
 fn until(mut ready: impl FnMut() -> bool) {
     let context = glib::MainContext::default();
     let timeout = Instant::now() + Duration::from_secs(12);
     while !ready() {
-        while context.pending() {
-            context.iteration(false);
-        }
+        context.iteration(false);
         assert!(Instant::now() < timeout, "timed out waiting for GTK");
         std::thread::sleep(Duration::from_millis(2));
     }
@@ -25,6 +24,8 @@ fn large_file_gtk_workflow() -> io::Result<()> {
         .build();
     app.register(gio::Cancellable::NONE).unwrap();
     let state = Workspace::new(&app);
+    let settings = gtk::Settings::default().expect("GTK settings are available");
+    assert!(!settings.is_gtk_error_bell());
     state.present();
     until(|| state.window.is_mapped());
     let first = state.current().unwrap();
@@ -113,7 +114,6 @@ fn large_file_gtk_workflow() -> io::Result<()> {
     encoding.activate();
     assert!(state.status.field("encoding").1);
     assert!(state.status.popover().is_mapped());
-    state.status.popover().popdown();
     toggle("encoding", false);
     toggle("column", false);
     toggle("tabs", true);
@@ -123,10 +123,22 @@ fn large_file_gtk_workflow() -> io::Result<()> {
     assert!(state.status.field("line").1);
     assert_eq!(state.status.field("tabs").0.text(), "Вкладки: 1");
     assert!(!state.status.field("size").1);
+    let first_row = options.first_child().unwrap();
+    until(|| options.is_mapped() && first_row.height() > 0);
+    let animation_settings = gtk::Settings::default().unwrap();
+    let enabled = animation_settings.is_gtk_enable_animations();
+    animation_settings.set_gtk_enable_animations(true);
+    let position = || first_row.compute_bounds(options).unwrap().y();
+    let step = options.row_height() as f32;
+    assert_eq!(position(), 0.0);
     state.status.down_button("line").emit_clicked();
     assert_eq!(state.status.keys()[1], "line");
+    until(|| 0.0 < position() && position() < step);
+    until(|| position() == step);
+    animation_settings.set_gtk_enable_animations(enabled);
     assert!(state.status.simulate_drop("find", "line"));
     assert_eq!(state.status.keys()[1], "find");
+    state.status.popover().popdown();
     state
         .window
         .lookup_action("status-find")

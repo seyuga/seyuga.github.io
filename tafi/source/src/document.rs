@@ -1,5 +1,6 @@
+use encoding_rs::{CoderResult, Encoding, UTF_8};
 use std::fs::{File, Metadata, Permissions};
-use std::io::{self, BufWriter, Write};
+use std::io::{self, BufWriter, Read, Write};
 use std::os::unix::fs::{FileExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -58,12 +59,22 @@ impl From<Metadata> for Stamp {
 struct Source {
     path: PathBuf,
     file: Arc<File>,
+    text_file: Arc<File>,
+    _text_temp: Option<Arc<tempfile::TempPath>>,
+    text_bytes: u64,
     stamp: Stamp,
     permissions: Permissions,
+    decode_had_errors: bool,
+    encoding: &'static Encoding,
 }
 
 impl Source {
-    fn open(path: &Path) -> io::Result<Self> {
+    fn open(
+        path: &Path,
+        encoding: &'static Encoding,
+        bom_bytes: usize,
+        strict: bool,
+    ) -> io::Result<Self> {
         let path = path.canonicalize()?;
         if !path.metadata()?.is_file() {
             return Err(io::Error::other(
@@ -78,12 +89,75 @@ impl Source {
             ));
         }
         let permissions = meta.permissions();
-        Ok(Self {
+        let stamp = Stamp::from(meta);
+        if encoding == UTF_8 && bom_bytes == 0 {
+            let text_file = file.clone();
+            return Ok(Self {
+                path,
+                file,
+                text_file,
+                _text_temp: None,
+                text_bytes: stamp.bytes,
+                stamp,
+                permissions,
+                decode_had_errors: false,
+                encoding,
+            });
+        }
+
+        let mut temporary = tempfile::NamedTempFile::new()?;
+        let mut decoder = encoding.new_decoder_without_bom_handling();
+        let mut buffer = vec![0; PAGE_BYTES];
+        let mut offset = bom_bytes as u64;
+        let mut decoded_bytes = 0;
+        let mut decode_had_errors = false;
+        while offset < stamp.bytes {
+            let count = (stamp.bytes - offset).min(buffer.len() as u64) as usize;
+            file.read_exact_at(&mut buffer[..count], offset)?;
+            let last = offset + count as u64 == stamp.bytes;
+            let mut output = String::with_capacity(count.saturating_mul(3).saturating_add(16));
+            let (result, read, errors) =
+                decoder.decode_to_string(&buffer[..count], &mut output, last);
+            if result == CoderResult::OutputFull || read != count {
+                return Err(io::Error::other("Не удалось декодировать страницу файла."));
+            }
+            if output.contains('\0') {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "Файл содержит нулевые символы; двоичные файлы нельзя редактировать как текст.",
+                ));
+            }
+            decode_had_errors |= errors;
+            temporary.write_all(output.as_bytes())?;
+            decoded_bytes += output.len() as u64;
+            offset += count as u64;
+        }
+        if stamp.bytes == bom_bytes as u64 {
+            let mut tail = String::with_capacity(16);
+            let (_, _, errors) = decoder.decode_to_string(&[], &mut tail, true);
+            decode_had_errors |= errors;
+            temporary.write_all(tail.as_bytes())?;
+            decoded_bytes += tail.len() as u64;
+        }
+        if strict && decode_had_errors {
+            return Err(invalid_text("обнаружена неверная последовательность UTF-8"));
+        }
+        temporary.as_file().sync_all()?;
+        let text_file = Arc::new(temporary.reopen()?);
+        let text_temp = Arc::new(temporary.into_temp_path());
+        let source = Self {
             path,
             file,
-            stamp: meta.into(),
+            text_file,
+            _text_temp: Some(text_temp),
+            text_bytes: decoded_bytes,
+            stamp,
             permissions,
-        })
+            decode_had_errors,
+            encoding,
+        };
+        source.verify_contents()?;
+        Ok(source)
     }
 
     fn verify(&self) -> io::Result<()> {
@@ -137,6 +211,8 @@ impl Part {
 pub struct Document {
     source: Option<Source>,
     parts: Vec<Part>,
+    encoding: &'static Encoding,
+    bom_bytes: usize,
 }
 
 pub struct Selection {
@@ -151,22 +227,41 @@ impl Document {
         Self {
             source: None,
             parts: vec![Part::recorded(0, "")],
+            encoding: UTF_8,
+            bom_bytes: 0,
         }
     }
 
     pub fn open(path: &Path) -> io::Result<Self> {
-        let source = Source::open(path)?;
+        let (encoding, bom_bytes) = detect_bom(path)?.unwrap_or((UTF_8, 0));
+        Self::open_as(path, encoding, bom_bytes, true)
+    }
+
+    pub fn open_with_encoding(path: &Path, encoding: &'static Encoding) -> io::Result<Self> {
+        let bom_bytes = detect_bom(path)?.map_or(0, |(_, bom_bytes)| bom_bytes);
+        Self::open_as(path, encoding, bom_bytes, encoding == UTF_8)
+    }
+
+    fn open_as(
+        path: &Path,
+        encoding: &'static Encoding,
+        bom_bytes: usize,
+        strict: bool,
+    ) -> io::Result<Self> {
+        let source = Source::open(path, encoding, bom_bytes, strict)?;
         let mut parts = Vec::new();
         let mut offset = 0;
         let mut buffer = vec![0; PAGE_BYTES];
-        while offset < source.stamp.bytes {
-            let read = (source.stamp.bytes - offset).min(PAGE_BYTES as u64) as usize;
-            source.file.read_exact_at(&mut buffer[..read], offset)?;
+        while offset < source.text_bytes {
+            let read = (source.text_bytes - offset).min(PAGE_BYTES as u64) as usize;
+            source
+                .text_file
+                .read_exact_at(&mut buffer[..read], offset)?;
             let valid = match std::str::from_utf8(&buffer[..read]) {
                 Ok(text) => text,
                 Err(error)
                     if error.error_len().is_none()
-                        && offset + (read as u64) < source.stamp.bytes =>
+                        && offset + (read as u64) < source.text_bytes =>
                 {
                     std::str::from_utf8(&buffer[..error.valid_up_to()]).map_err(invalid_text)?
                 }
@@ -175,11 +270,11 @@ impl Document {
             if valid.as_bytes().contains(&0) {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidData,
-                    "В файле есть нулевые байты. Поддерживается обычный текст UTF-8.",
+                    "Файл содержит нулевые символы; двоичные файлы нельзя редактировать как текст.",
                 ));
             }
             let end = if let Some(newline) = valid.rfind('\n') {
-                if offset + valid.len() as u64 == source.stamp.bytes {
+                if offset + valid.len() as u64 == source.text_bytes {
                     valid.len()
                 } else {
                     newline + 1
@@ -194,7 +289,7 @@ impl Document {
                 valid.len()
             };
             let end = if valid.as_bytes()[end - 1] == b'\r'
-                && offset + (end as u64) < source.stamp.bytes
+                && offset + (end as u64) < source.text_bytes
             {
                 end - 1
             } else {
@@ -211,6 +306,8 @@ impl Document {
         Ok(Self {
             source: Some(source),
             parts,
+            encoding,
+            bom_bytes,
         })
     }
 
@@ -246,7 +343,7 @@ impl Document {
         let mut bytes = vec![0; part.length];
         let source = self.source.as_ref().expect("nonempty part has a source");
         source.verify_contents()?;
-        source.file.read_exact_at(&mut bytes, part.offset)?;
+        source.text_file.read_exact_at(&mut bytes, part.offset)?;
         source.verify_contents()?;
         String::from_utf8(bytes).map_err(invalid_text)
     }
@@ -283,6 +380,28 @@ impl Document {
             .iter()
             .map(|part| part.bytes() as u64)
             .sum()
+    }
+
+    pub fn encoding(&self) -> &'static Encoding {
+        self.encoding
+    }
+
+    pub fn source_encoding(&self) -> &'static Encoding {
+        self.source
+            .as_ref()
+            .map_or(self.encoding, |source| source.encoding)
+    }
+
+    pub fn set_encoding(&mut self, encoding: &'static Encoding) {
+        if self.encoding == encoding {
+            return;
+        }
+        self.encoding = encoding;
+        self.bom_bytes = if encoding == encoding_rs::UTF_16LE || encoding == encoding_rs::UTF_16BE {
+            2
+        } else {
+            0
+        };
     }
 
     #[cfg(test)]
@@ -389,7 +508,7 @@ impl Document {
                 .verify()?;
         }
         let existing = if overwrite && !same_target && path.exists() {
-            Some(Source::open(path)?)
+            Some(Source::open(path, UTF_8, 0, false)?)
         } else {
             None
         };
@@ -410,10 +529,38 @@ impl Document {
         }
         let mut parts = Vec::with_capacity(self.parts.len());
         let mut writer = BufWriter::with_capacity(PAGE_BYTES, temporary.as_file_mut());
+        if self.bom_bytes > 0 {
+            let bom = if self.encoding == encoding_rs::UTF_8 && self.bom_bytes == 3 {
+                &[0xEF, 0xBB, 0xBF][..]
+            } else if self.encoding == encoding_rs::UTF_16LE && self.bom_bytes == 2 {
+                &[0xFF, 0xFE][..]
+            } else if self.encoding == encoding_rs::UTF_16BE && self.bom_bytes == 2 {
+                &[0xFE, 0xFF][..]
+            } else {
+                &[]
+            };
+            writer.write_all(bom)?;
+        }
+        if self
+            .source
+            .as_ref()
+            .is_some_and(|source| source.decode_had_errors && source.encoding_eq(self.encoding))
+        {
+            return Err(io::Error::other(
+                "При чтении были заменены некорректные символы. Выбери UTF-8 в меню «Вид → Кодировка», чтобы сохранить видимый текст без потери.",
+            ));
+        }
         let mut offset = 0;
         for page in 0..self.pages() {
             let text = self.text(page)?;
-            writer.write_all(text.as_bytes())?;
+            let (bytes, _, had_errors) = self.encoding.encode(&text);
+            if had_errors {
+                return Err(io::Error::other(format!(
+                    "Текст содержит символы, которых нет в кодировке {}. Выбери UTF-8 и сохрани файл ещё раз.",
+                    self.encoding.name()
+                )));
+            }
+            writer.write_all(&bytes)?;
             parts.push(Part::recorded(offset, &text));
             offset += text.len() as u64;
         }
@@ -439,12 +586,35 @@ impl Document {
         } else {
             temporary.persist_noclobber(destination)?;
         }
-        let source = Source::open(destination)?;
+        let source = Source::open(destination, self.encoding, self.bom_bytes, false)?;
         Ok(Self {
             source: Some(source),
             parts,
+            encoding: self.encoding,
+            bom_bytes: self.bom_bytes,
         })
     }
+}
+
+impl Source {
+    fn encoding_eq(&self, encoding: &'static Encoding) -> bool {
+        self.encoding == encoding
+    }
+}
+
+fn detect_bom(path: &Path) -> io::Result<Option<(&'static Encoding, usize)>> {
+    let mut file = File::open(path)?;
+    let mut bytes = [0; 4];
+    let count = file.read(&mut bytes)?;
+    if bytes[..count].starts_with(b"\x00\x00\xFE\xFF")
+        || bytes[..count].starts_with(b"\xFF\xFE\x00\x00")
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "Кодировка UTF-32 пока не поддерживается. Открой файл в редакторе с преобразованием в UTF-8.",
+        ));
+    }
+    Ok(Encoding::for_bom(&bytes[..count]))
 }
 
 fn invalid_text(error: impl std::fmt::Display) -> io::Error {

@@ -1,8 +1,10 @@
 # tafi 0.4.0 beta
 
-**tafi** is a lightweight Rust and GTK text editor for Linux. It focuses on notes, settings files, and large logs. By default, the interface follows the system language. Change it in **View → Language → System / Russian / English**; the choice is stored in `~/.config/tafi/preferences.ini` and applies after restarting. Neutral `C`/`POSIX` locale values do not hide a specific system language.
+**tafi** is a lightweight Rust and GTK text editor for Linux. It focuses on notes, settings files, and large logs. By default, the interface follows the system language. Change it in **View → Language → System / Russian / English**; the choice is stored in `~/.config/tafi/preferences.ini` and takes effect immediately. Neutral `C`/`POSIX` locale values do not hide a specific system language.
 
-The 0.4.0 packages currently linked from the website predate this language-menu fix. The updated source has been checked, but refreshed packages have not been published.
+Open tabs with saved file paths and their source encodings are restored on the next launch. Unsaved text in unnamed tabs is not backed up yet. UTF-8 is detected automatically; files with a UTF-8, UTF-16LE, or UTF-16BE byte-order mark open automatically. If the bytes cannot be decoded, choose from a broad set of common text encodings. The **View → Encoding** menu changes the encoding used when saving. Decoding uses a temporary UTF-8 cache on disk, so large legacy-encoded files do not need to be held entirely in RAM. Binary files and UTF-32 are not supported as editable text.
+
+The 0.4.0 packages currently linked from the website predate the latest local source changes. The current source is not published, and refreshed packages have not been built.
 
 [Website and downloads](https://seyuga.ru/tafi/) · [GitHub source](https://github.com/seyuga/seyuga.github.io/tree/main/tafi/source) · [Changelog](CHANGELOG.md) · [Verification notes](docs/verification.md)
 
@@ -10,7 +12,7 @@ The 0.4.0 packages currently linked from the website predate this language-menu 
 
 Prebuilt x86-64 packages are provided for Arch Linux/CachyOS, Ubuntu 24.04, Debian 13, and Fedora 45. Flatpak is not part of this release while the project license remains undecided. Other Linux distributions can build from source if GTK 4.10 or later is available.
 
-Install instructions and checksums are listed on the [tafi website](https://seyuga.ru/tafi/#install). On Arch-based systems, download the package and run `sudo pacman -U ./tafi-0.4.0-1-x86_64.pkg.tar.zst`. Debian-family and Fedora packages can be installed with their package managers.
+Install instructions and checksums are listed on the [tafi website](https://seyuga.ru/tafi/#install). On Arch-based systems, download the package and run `sudo pacman -U ./tafi-0.4.0-2-x86_64.pkg.tar.zst`. Debian-family and Fedora packages can be installed with their package managers.
 
 ## Build from source
 
@@ -35,9 +37,11 @@ The project license has not been selected yet. Do not redistribute modified buil
 
 # tafi 0.4.0 beta
 
-**tafi** is a lightweight Rust and GTK text editor for Linux, designed for notes, settings files, and large logs. By default, the interface follows the system language. Change it in **Вид → Язык → Система / Русский / English**; the choice is stored in `~/.config/tafi/preferences.ini` and applies after restarting. Neutral `C`/`POSIX` locale values do not hide a specific system language.
+**tafi** is a lightweight Rust and GTK text editor for Linux, designed for notes, settings files, and large logs. By default, the interface follows the system language. Change it in **Вид → Язык → Система / Русский / English**; the choice is stored in `~/.config/tafi/preferences.ini` and takes effect immediately. Neutral `C`/`POSIX` locale values do not hide a specific system language.
 
-The 0.4.0 packages currently linked from the website predate this language-menu fix. The updated source has been checked, but refreshed packages have not been published.
+Вкладки с путями к сохранённым файлам и их исходными кодировками восстановятся при следующем запуске. Незакреплённый текст в безымянных вкладках пока не сохраняется. UTF-8 определяется автоматически; файлы с BOM UTF-8, UTF-16LE или UTF-16BE открываются без выбора. Если байты не удаётся декодировать, редактор предложит выбрать одну из распространённых текстовых кодировок. Меню **Вид → Кодировка** задаёт формат при сохранении. Для старых кодировок редактор создаёт временную UTF-8-копию на диске, поэтому большой файл не загружается целиком в оперативную память. Двоичные файлы и UTF-32 как текст не поддерживаются.
+
+Пакеты 0.4.0, размещённые на сайте, старше последних локальных изменений исходного кода. Текущие изменения не опубликованы; новые пакеты не собирались.
 
 [Website and downloads](https://seyuga.ru/tafi/) · [Source on GitHub](https://github.com/seyuga/seyuga.github.io/tree/main/tafi/source) · [Changelog](CHANGELOG.md) · [Verification notes](docs/verification.md)
 

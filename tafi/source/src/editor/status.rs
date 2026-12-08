@@ -25,7 +25,10 @@ const FIELDS: &[(&str, &str, bool)] = &[
 
 struct Field {
     key: &'static str,
+    title: &'static str,
     label: Option<gtk::Label>,
+    option: Option<gtk::CheckButton>,
+    spacer: Option<gtk::Label>,
     reveal: gtk::Revealer,
     row: gtk::Box,
     handle: gtk::Label,
@@ -52,6 +55,7 @@ pub struct Status {
     scrolling: Cell<bool>,
     drag_overlay: gtk::Fixed,
     drag_label: gtk::Label,
+    heading: gtk::Label,
     reset: gtk::Button,
     popover: gtk::Popover,
 }
@@ -123,7 +127,8 @@ impl Status {
         let fields = FIELDS
             .iter()
             .map(|&(key, title, default)| {
-                let title = locale::tr(title);
+                let source_title = title;
+                let title = locale::tr(source_title);
                 let enabled = if key == "space" {
                     true
                 } else {
@@ -169,6 +174,8 @@ impl Status {
                 handle.set_tooltip_text(Some(locale::tr("Перетащить строку").as_ref()));
                 handle.set_cursor_from_name(Some("grab"));
                 row.append(&handle);
+                let mut option_widget = None;
+                let mut spacer_widget = None;
                 if key == "space" {
                     let label = gtk::Label::new(Some(title.as_ref()));
                     label.set_xalign(0.0);
@@ -178,12 +185,14 @@ impl Status {
                             .as_ref(),
                     ));
                     row.append(&label);
+                    spacer_widget = Some(label);
                 } else {
                     let option = gtk::CheckButton::with_label(title.as_ref());
                     option.set_action_name(Some(&format!("win.status-{key}")));
                     option.add_css_class("status-option");
                     option.set_hexpand(true);
                     row.append(&option);
+                    option_widget = Some(option);
                 }
                 let up = super::icon_button(
                     "go-up-symbolic",
@@ -200,7 +209,10 @@ impl Status {
                 list.append(&row);
                 Field {
                     key,
+                    title: source_title,
                     label,
+                    option: option_widget,
+                    spacer: spacer_widget,
                     reveal,
                     row,
                     handle,
@@ -244,6 +256,7 @@ impl Status {
             scrolling: Cell::new(false),
             drag_overlay,
             drag_label,
+            heading,
             reset,
             popover,
         };
@@ -518,6 +531,51 @@ impl Status {
             field
                 .reveal
                 .set_reveal_child(field.enabled.get() && text.is_some());
+        }
+    }
+
+    pub fn retranslate(&self) {
+        self.heading.set_text(locale::tr("Нижняя панель").as_ref());
+        self.reset
+            .set_label(locale::tr("Сбросить порядок").as_ref());
+        self.drag_label.set_text(
+            locale::tr(
+                self.drag
+                    .borrow()
+                    .as_ref()
+                    .map_or("Строка курсора", |drag| {
+                        FIELDS[self.index(drag.key)].1
+                    }),
+            )
+            .as_ref(),
+        );
+        for field in &self.fields {
+            let title = locale::tr(field.title);
+            field
+                .handle
+                .set_tooltip_text(Some(locale::tr("Перетащить строку").as_ref()));
+            if let Some(label) = &field.label {
+                label.set_tooltip_text(Some(title.as_ref()));
+            }
+            if let Some(option) = &field.option {
+                option.set_label(Some(title.as_ref()));
+            }
+            if let Some(spacer) = &field.spacer {
+                spacer.set_text(title.as_ref());
+                spacer.set_tooltip_text(Some(
+                    locale::tr("Разделяет элементы нижней панели на левую и правую части").as_ref(),
+                ));
+            }
+            let up_title = format!("{}: {}", title, locale::tr("переместить вверх"));
+            field.up.set_tooltip_text(Some(&up_title));
+            field
+                .up
+                .update_property(&[gtk::accessible::Property::Label(&up_title)]);
+            let down_title = format!("{}: {}", title, locale::tr("переместить вниз"));
+            field.down.set_tooltip_text(Some(&down_title));
+            field
+                .down
+                .update_property(&[gtk::accessible::Property::Label(&down_title)]);
         }
     }
 

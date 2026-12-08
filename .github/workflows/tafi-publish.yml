@@ -1,0 +1,102 @@
+name: Build and publish tafi 0.4.0 packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/tafi-publish.yml"
+      - ".github/scripts/build-tafi-package.sh"
+      - "tafi/source/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: arch
+            image: archlinux:base-devel
+            package: tafi-0.4.0-2-x86_64.pkg.tar.zst
+          - distro: ubuntu2404
+            image: ubuntu:24.04
+            package: tafi_0.4.0_ubuntu2404_amd64.deb
+          - distro: debian13
+            image: debian:13
+            package: tafi_0.4.0_debian13_amd64.deb
+          - distro: fedora45
+            image: fedora:45
+            package: tafi-0.4.0-2.fc45.x86_64.rpm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build in the target distribution image
+        env:
+          DISTRO: ${{ matrix.distro }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -e "DISTRO=$DISTRO" \
+            -v "$GITHUB_WORKSPACE:/repo" \
+            -w /repo "$IMAGE" \
+            bash /repo/.github/scripts/build-tafi-package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tafi-${{ matrix.distro }}
+          path: tafi/source/dist/${{ matrix.package }}
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          pattern: tafi-*
+          merge-multiple: true
+      - name: Add checksums and package sizes
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum \
+            tafi-0.4.0-2-x86_64.pkg.tar.zst \
+            tafi_0.4.0_ubuntu2404_amd64.deb \
+            tafi_0.4.0_debian13_amd64.deb \
+            tafi-0.4.0-2.fc45.x86_64.rpm > SHA256SUMS
+          {
+            printf 'Package\tDownload size (bytes)\n'
+            for package in tafi-0.4.0-2-x86_64.pkg.tar.zst tafi_0.4.0_ubuntu2404_amd64.deb tafi_0.4.0_debian13_amd64.deb tafi-0.4.0-2.fc45.x86_64.rpm; do
+              printf '%s\t%s\n' "$package" "$(stat -c %s "$package")"
+            done
+          } > PACKAGE-SIZES.txt
+          sha256sum --check SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: tafi 0.4.0 beta · build 2
+          tag_name: v0.4.0
+          target_commitish: main
+          body: |
+            tafi 0.4.0 beta, package revision 2 for Linux x86-64.
+
+            - Russian and English can be switched instantly from View → Language.
+            - UTF-8, UTF-16 BOMs, and common legacy text encodings are supported. Legacy files are decoded in chunks through a temporary UTF-8 file; binary files and UTF-32 are not supported.
+            - Saved file tabs are restored at startup.
+
+            Packages are provided for Arch Linux/CachyOS, Ubuntu 24.04, Debian 13, and Fedora 45. SHA-256 checksums and package sizes are included.
+          files: release/*
+          fail_on_unmatched_files: true
+          prerelease: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

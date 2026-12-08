@@ -144,6 +144,13 @@ pub fn tr<'a>(source: &'a str) -> Cow<'a, str> {
     {
         return Cow::Owned(format!("The file is not valid UTF-8 text: {reason}"));
     }
+    if let Some(reason) = source.strip_prefix("Текст содержит символы, которых нет в кодировке ")
+        && let Some((encoding, _)) = reason.split_once(". Выбери UTF-8 и сохрани файл ещё раз.")
+    {
+        return Cow::Owned(format!(
+            "Some characters cannot be represented in {encoding}. Choose UTF-8 and save the file again."
+        ));
+    }
     let translated = match source {
         "Без имени" => "Untitled",
         "Найти в документе" => "Find in document",
@@ -159,6 +166,8 @@ pub fn tr<'a>(source: &'a str) -> Cow<'a, str> {
         }
         "Открыть файл" => "Open file",
         "Открываю файл…" => "Opening file…",
+        "Восстанавливаю вкладки…" => "Restoring tabs…",
+        "Не удалось восстановить вкладки" => "Could not restore tabs",
         "Не удалось открыть файл" => "Could not open the file",
         "Сохранить файл" => "Save file",
         "Заменить существующий файл?" => "Replace the existing file?",
@@ -218,8 +227,32 @@ pub fn tr<'a>(source: &'a str) -> Cow<'a, str> {
         "Язык" => "Language",
         "Система" => "System",
         "Русский" => "Russian",
-        "Перезапусти tafi, чтобы применить язык." => {
-            "Restart tafi to apply the language."
+        "Выбери кодировку файла" => "Choose the file encoding",
+        "Выбери кодировку для сохранения" => {
+            "Choose an encoding for saving"
+        }
+        "Применить" => "Apply",
+        "Другая кодировка…" => "More encodings…",
+        "Кодировка" => "Encoding",
+        "UTF-8" => "UTF-8",
+        "Windows-1251" => "Windows-1251",
+        "Windows-1252" => "Windows-1252",
+        "KOI8-R" => "KOI8-R",
+        "UTF-16 LE" => "UTF-16 LE",
+        "UTF-16 BE" => "UTF-16 BE",
+        "Shift_JIS" => "Shift_JIS",
+        "GBK" => "GBK",
+        "Файл содержит нулевые символы; двоичные файлы нельзя редактировать как текст." => {
+            "The file contains null characters. Binary files cannot be edited as text."
+        }
+        "Кодировка UTF-32 пока не поддерживается. Открой файл в редакторе с преобразованием в UTF-8." => {
+            "UTF-32 is not supported yet. Convert the file to UTF-8 in another editor first."
+        }
+        "Не удалось декодировать страницу файла." => {
+            "Could not decode a file page."
+        }
+        "При чтении были заменены некорректные символы. Выбери UTF-8 в меню «Вид → Кодировка», чтобы сохранить видимый текст без потери." => {
+            "Invalid characters were replaced while reading. Choose UTF-8 in View → Encoding to save the visible text without losing it."
         }
         "Не удалось сохранить выбор языка" => {
             "Could not save the language choice"
@@ -278,6 +311,133 @@ pub fn tr<'a>(source: &'a str) -> Cow<'a, str> {
         _ => return Cow::Borrowed(source),
     };
     Cow::Borrowed(translated)
+}
+
+/// Translate a currently displayed label after the language preference changes.
+/// The UI stores translated strings, so this also maps known English text back to
+/// its Russian source key before applying the newly selected locale.
+pub fn current<'a>(text: &'a str) -> Cow<'a, str> {
+    if !is_russian() {
+        return tr(text);
+    }
+    let russian = match text {
+        "Untitled" => "Без имени",
+        "Find in document" => "Найти в документе",
+        "Previous match (Shift+F3)" => "Предыдущее совпадение (Shift+F3)",
+        "Next match (F3)" => "Следующее совпадение (F3)",
+        "Previous file part" => "Предыдущая часть файла",
+        "Next file part" => "Следующая часть файла",
+        "Find in document (Ctrl+F)" => "Найти в документе (Ctrl+F)",
+        "Close tab" => "Закрыть вкладку",
+        "Could not display the file" => "Не удалось отобразить файл",
+        "Could not read this part of the file" => "Не удалось прочитать часть файла",
+        "Open file" => "Открыть файл",
+        "Opening file…" => "Открываю файл…",
+        "Could not open the file" => "Не удалось открыть файл",
+        "Save file" => "Сохранить файл",
+        "Replace the existing file?" => "Заменить существующий файл?",
+        "Cancel" => "Отмена",
+        "Replace" => "Заменить",
+        "Saving file…" => "Сохраняю файл…",
+        "Saved" => "Сохранено",
+        "Could not save the file" => "Не удалось сохранить файл",
+        "Save changes?" => "Сохранить изменения?",
+        "Close without saving" => "Закрыть без сохранения",
+        "Save" => "Сохранить",
+        "Save changed documents?" => "Сохранить изменённые документы?",
+        "Save all" => "Сохранить всё",
+        "Searching…" => "Ищу…",
+        "Could not open the matching text" => "Не удалось перейти к совпадению",
+        "No matches" => "Совпадений нет",
+        "Search error" => "Ошибка поиска",
+        "Go to line" => "Перейти к строке",
+        "Line number" => "Номер строки",
+        "Go" => "Перейти",
+        "That line does not exist" => "Такой строки нет",
+        "Could not go to that line" => "Не удалось перейти к строке",
+        "File" => "Файл",
+        "New" => "Создать",
+        "Open" => "Открыть",
+        "Save as" => "Сохранить как",
+        "Quit" => "Выйти",
+        "Edit" => "Правка",
+        "Undo" => "Отменить",
+        "Redo" => "Повторить",
+        "Find" => "Найти",
+        "Close search" => "Закрыть поиск",
+        "Find next" => "Следующее совпадение",
+        "Find previous" => "Предыдущее совпадение",
+        "View" => "Вид",
+        "Wrap long lines" => "Умещать длинные строки в окне",
+        "Line numbers" => "Номера строк",
+        "Zoom in" => "Увеличить текст",
+        "Zoom out" => "Уменьшить текст",
+        "Reset zoom to 100%" => "Масштаб 100%",
+        "Customize status bar…" => "Настроить нижнюю панель…",
+        "Cursor line" => "Строка курсора",
+        "Cursor column" => "Столбец курсора",
+        "Selected characters" => "Выделенные символы",
+        "Text encoding" => "Кодировка текста",
+        "Text zoom" => "Масштаб текста",
+        "File size on disk" => "Размер файла на диске",
+        "Number of tabs" => "Количество вкладок",
+        "Number of lines" => "Количество строк",
+        "File state" => "Состояние файла",
+        "Flexible spacer" => "Свободное место",
+        "Large file pages" => "Части большого файла",
+        "Search button" => "Кнопка поиска",
+        "Status bar" => "Нижняя панель",
+        "Language" => "Язык",
+        "System" => "Система",
+        "Russian" => "Русский",
+        "Reset order" => "Сбросить порядок",
+        "Drag row" => "Перетащить строку",
+        "Separates the status bar into left and right sections" => {
+            "Разделяет элементы нижней панели на левую и правую части"
+        }
+        "Could not save the status bar order" => "Не удалось сохранить порядок панели",
+        "Could not save the status bar" => "Не удалось сохранить нижнюю панель",
+        "Could not save editor appearance" => "Не удалось сохранить вид редактора",
+        "Modified" => "Есть правки",
+        "The selected path is not a regular file." => {
+            "Выбранный путь не указывает на обычный файл."
+        }
+        "The file changed or disappeared. Save your changes under a new name." => {
+            "Файл изменился или исчез. Сохрани изменения под новым именем."
+        }
+        "The file changed on disk. Copy any needed edits before reopening it." => {
+            "Файл изменился на диске. Скопируй нужные правки перед повторным открытием."
+        }
+        "The file contains null bytes. Only plain UTF-8 text is supported." => {
+            "В файле есть нулевые байты. Поддерживается обычный текст UTF-8."
+        }
+        "The destination has no parent directory." => "Нет папки назначения.",
+        "The background operation was interrupted." => "Фоновая операция прервалась.",
+        "Choose the file encoding" => "Выбери кодировку файла",
+        "Choose an encoding for saving" => "Выбери кодировку для сохранения",
+        "Apply" => "Применить",
+        "More encodings…" => "Другая кодировка…",
+        "Encoding" => "Кодировка",
+        "UTF-8" => "UTF-8",
+        "Windows-1251" => "Windows-1251",
+        "Windows-1252" => "Windows-1252",
+        "KOI8-R" => "KOI8-R",
+        "UTF-16 LE" => "UTF-16 LE",
+        "UTF-16 BE" => "UTF-16 BE",
+        "Shift_JIS" => "Shift_JIS",
+        "GBK" => "GBK",
+        "The file contains null characters. Binary files cannot be edited as text." => {
+            "Файл содержит нулевые символы; двоичные файлы нельзя редактировать как текст."
+        }
+        "UTF-32 is not supported yet. Convert the file to UTF-8 in another editor first." => {
+            "Кодировка UTF-32 пока не поддерживается. Открой файл в редакторе с преобразованием в UTF-8."
+        }
+        "Could not decode a file page." => "Не удалось декодировать страницу файла.",
+        "Restoring tabs…" => "Восстанавливаю вкладки…",
+        "Could not restore tabs" => "Не удалось восстановить вкладки",
+        _ => return Cow::Borrowed(text),
+    };
+    Cow::Borrowed(russian)
 }
 
 pub fn cli_help() -> &'static str {

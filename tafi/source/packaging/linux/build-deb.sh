@@ -28,7 +28,7 @@ deps=$(cd "$stage" && dpkg-shlibdeps -O -e"$stage/usr/bin/tafi" | sed -n 's/^shl
 rm -rf -- "$stage/debian"
 cat > "$stage/DEBIAN/control" <<CONTROL
 Package: tafi
-Version: 0.4.0
+Version: 0.4.0-2
 Architecture: $arch
 Maintainer: tafi maintainers <seyuga1337@gmail.com>
 Depends: $deps, libgtk-4-1 (>= 4.10)

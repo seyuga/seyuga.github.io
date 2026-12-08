@@ -1,5 +1,7 @@
 use crate::document::{Document, Position};
 use crate::locale;
+use crate::session::{self, OpenTab};
+use encoding_rs::{Encoding, UTF_8};
 use gtk::{gdk, gio, glib, prelude::*};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -21,6 +23,45 @@ mod tests;
 
 pub const APP_ID: &str = "io.github.seyuga.tafi";
 pub const APP_NAME: &str = "tafi";
+
+const ENCODINGS: &[(&str, &str)] = &[
+    ("UTF-8", "utf-8"),
+    ("UTF-16 LE", "utf-16le"),
+    ("UTF-16 BE", "utf-16be"),
+    ("Windows-1250", "windows-1250"),
+    ("Windows-1251", "windows-1251"),
+    ("Windows-1252 / Latin-1", "windows-1252"),
+    ("Windows-1253", "windows-1253"),
+    ("Windows-1254", "windows-1254"),
+    ("Windows-1255", "windows-1255"),
+    ("Windows-1256", "windows-1256"),
+    ("Windows-1257", "windows-1257"),
+    ("Windows-1258", "windows-1258"),
+    ("Windows-874", "windows-874"),
+    ("KOI8-R", "koi8-r"),
+    ("KOI8-U", "koi8-u"),
+    ("IBM866", "ibm866"),
+    ("Mac Cyrillic", "x-mac-cyrillic"),
+    ("ISO-8859-2", "iso-8859-2"),
+    ("ISO-8859-3", "iso-8859-3"),
+    ("ISO-8859-4", "iso-8859-4"),
+    ("ISO-8859-5", "iso-8859-5"),
+    ("ISO-8859-6", "iso-8859-6"),
+    ("ISO-8859-7", "iso-8859-7"),
+    ("ISO-8859-8", "iso-8859-8"),
+    ("ISO-8859-10", "iso-8859-10"),
+    ("ISO-8859-13", "iso-8859-13"),
+    ("ISO-8859-14", "iso-8859-14"),
+    ("ISO-8859-15", "iso-8859-15"),
+    ("ISO-8859-16", "iso-8859-16"),
+    ("Shift_JIS", "shift_jis"),
+    ("EUC-JP", "euc-jp"),
+    ("ISO-2022-JP", "iso-2022-jp"),
+    ("EUC-KR", "euc-kr"),
+    ("GBK", "gbk"),
+    ("GB18030", "gb18030"),
+    ("Big5", "big5"),
+];
 
 type Completion = Box<dyn FnOnce(bool)>;
 
@@ -74,6 +115,7 @@ impl Tab {
         content.append(&gutter);
         content.append(&scroller);
         let label = gtk::Label::new(None);
+        label.add_css_class("editor-tab-label");
         Rc::new(Self {
             model: RefCell::new(model),
             scroller,
@@ -231,6 +273,7 @@ impl Tab {
 pub struct Workspace {
     window: gtk::ApplicationWindow,
     notebook: gtk::Notebook,
+    menu: gtk::PopoverMenuBar,
     tabs: RefCell<Vec<Rc<Tab>>>,
     status: Status,
     zoom: Cell<i32>,
@@ -245,6 +288,8 @@ pub struct Workspace {
     query: gtk::Entry,
     search_info: gtk::Label,
     allow_close: Cell<bool>,
+    ready: Cell<bool>,
+    restoring: Cell<bool>,
     theme_signal: RefCell<Option<gio::SignalSubscription>>,
 }
 
@@ -370,6 +415,7 @@ impl Workspace {
         let state = Rc::new(Self {
             window,
             notebook,
+            menu,
             status: preferences,
             zoom: Cell::new(100),
             zoom_provider,
@@ -384,6 +430,8 @@ impl Workspace {
             search_info,
             tabs: RefCell::new(Vec::new()),
             allow_close: Cell::new(false),
+            ready: Cell::new(false),
+            restoring: Cell::new(false),
             theme_signal: RefCell::new(None),
         });
         state.install_actions(app);
@@ -400,6 +448,7 @@ impl Workspace {
                         tab.outline.queue_draw();
                     }
                     state.refresh();
+                    state.persist_session();
                 }
             });
         });
@@ -426,7 +475,101 @@ impl Workspace {
             });
         }
         state.add_tab(Document::empty(), String::new());
+        state.ready.set(true);
         state
+    }
+
+    pub fn restore_session(self: &Rc<Self>) {
+        let Ok((saved_tabs, active)) = session::load() else {
+            return;
+        };
+        if saved_tabs.is_empty() {
+            return;
+        }
+        self.restoring.set(true);
+        self.progress
+            .set_text(locale::tr("Восстанавливаю вкладки…").as_ref());
+        let weak = Rc::downgrade(self);
+        worker(
+            move || {
+                let opened = saved_tabs
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, saved)| {
+                        let encoding =
+                            Encoding::for_label(saved.encoding.as_bytes()).unwrap_or(UTF_8);
+                        (
+                            index,
+                            Document::open_with_encoding(&saved.path, encoding).and_then(
+                                |document| {
+                                    let first = document.text(0)?;
+                                    Ok((document, first))
+                                },
+                            ),
+                        )
+                    })
+                    .collect::<Vec<_>>();
+                Ok(opened)
+            },
+            move |result| {
+                let Some(state) = weak.upgrade() else { return };
+                let Ok(opened) = result else {
+                    state.restoring.set(false);
+                    state.progress.set_text("");
+                    return;
+                };
+                for tab in state.tabs.borrow().clone() {
+                    state.remove_tab(&tab);
+                }
+                let mut restored: usize = 0;
+                let mut selected_page = None;
+                for (saved_index, result) in opened {
+                    if let Ok((document, first)) = result {
+                        if saved_index == active {
+                            selected_page = Some(restored as u32);
+                        }
+                        state.add_tab(document, first);
+                        restored += 1;
+                    }
+                }
+                if restored == 0 {
+                    state.add_tab(Document::empty(), String::new());
+                } else {
+                    state
+                        .notebook
+                        .set_current_page(Some(selected_page.unwrap_or(0)));
+                }
+                state.restoring.set(false);
+                state.progress.set_text("");
+                state.persist_session();
+            },
+        );
+    }
+
+    fn persist_session(&self) {
+        if !self.ready.get() || self.restoring.get() {
+            return;
+        }
+        let current = self.current();
+        let tabs = self.tabs.borrow();
+        let mut saved = Vec::new();
+        let mut active = 0;
+        for tab in tabs.iter() {
+            let model = tab.model.borrow();
+            if let Some(path) = model.path() {
+                if current
+                    .as_ref()
+                    .is_some_and(|current| Rc::ptr_eq(current, tab))
+                {
+                    active = saved.len();
+                }
+                saved.push(OpenTab {
+                    path: path.to_path_buf(),
+                    encoding: model.source_encoding().name().to_ascii_lowercase(),
+                });
+            }
+        }
+        let _ = session::save(&saved, active);
     }
 
     pub fn present(&self) {
@@ -516,6 +659,7 @@ impl Workspace {
         {
             self.remove_tab(&old);
         }
+        self.persist_session();
         let scroll = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
         scroll.set_propagation_phase(gtk::PropagationPhase::Capture);
         let weak_state = Rc::downgrade(self);
@@ -641,7 +785,15 @@ impl Workspace {
             self.previous_page.set_sensitive(page > 0);
             self.next_page.set_sensitive(page + 1 < count);
             self.window.set_title(Some(&tab.name()));
-            self.status.show("encoding", Some("UTF-8"));
+            let encoding = tab.model.borrow().encoding().name();
+            self.status.show("encoding", Some(encoding));
+            if let Some(action) = self
+                .window
+                .lookup_action("encoding")
+                .and_downcast::<gio::SimpleAction>()
+            {
+                action.set_state(&encoding.to_ascii_lowercase().to_variant());
+            }
             self.status
                 .show("zoom", Some(&format!("{}%", self.zoom.get())));
             self.status.show(
@@ -766,12 +918,24 @@ impl Workspace {
     }
 
     pub fn open_path(self: &Rc<Self>, path: PathBuf) {
+        self.open_path_with_encoding(path, None);
+    }
+
+    fn open_path_with_encoding(
+        self: &Rc<Self>,
+        path: PathBuf,
+        encoding: Option<&'static Encoding>,
+    ) {
         self.progress
             .set_text(locale::tr("Открываю файл…").as_ref());
         let weak = Rc::downgrade(self);
+        let worker_path = path.clone();
         worker(
             move || {
-                let doc = Document::open(&path)?;
+                let doc = match encoding {
+                    Some(encoding) => Document::open_with_encoding(&worker_path, encoding)?,
+                    None => Document::open(&worker_path)?,
+                };
                 let first = doc.text(0)?;
                 Ok((doc, first))
             },
@@ -796,11 +960,140 @@ impl Workspace {
                         }
                     }
                     Err(error) => {
-                        state.error(locale::tr("Не удалось открыть файл").as_ref(), &error)
+                        if encoding.is_none()
+                            && error.kind() == io::ErrorKind::InvalidData
+                            && error
+                                .to_string()
+                                .starts_with("Файл не является текстом UTF-8:")
+                        {
+                            state.choose_encoding(path);
+                        } else {
+                            state.error(locale::tr("Не удалось открыть файл").as_ref(), &error)
+                        }
                     }
                 }
             },
         );
+    }
+
+    fn choose_encoding(self: &Rc<Self>, path: PathBuf) {
+        self.encoding_picker(Some(path));
+    }
+
+    fn encoding_picker(self: &Rc<Self>, open_path: Option<PathBuf>) {
+        let is_open = open_path.is_some();
+        let dialog_title = if is_open {
+            locale::tr("Выбери кодировку файла")
+        } else {
+            locale::tr("Кодировка текста")
+        };
+        let dialog = gtk::Window::builder()
+            .title(dialog_title.as_ref())
+            .transient_for(&self.window)
+            .modal(true)
+            .default_width(340)
+            .build();
+        dialog.add_css_class("editor-window");
+        let prompt = gtk::Label::new(Some(
+            if is_open {
+                locale::tr("Выбери кодировку файла")
+            } else {
+                locale::tr("Выбери кодировку для сохранения")
+            }
+            .as_ref(),
+        ));
+        prompt.set_xalign(0.0);
+        prompt.set_wrap(true);
+        let labels = ENCODINGS.iter().map(|(name, _)| *name).collect::<Vec<_>>();
+        let dropdown = gtk::DropDown::from_strings(&labels);
+        dropdown.set_enable_search(true);
+        dropdown.set_hexpand(true);
+        if is_open {
+            let preferred = if locale::is_russian() {
+                "windows-1251"
+            } else {
+                "windows-1252"
+            };
+            let index = ENCODINGS
+                .iter()
+                .position(|(_, label)| *label == preferred)
+                .unwrap_or(0);
+            dropdown.set_selected(index as u32);
+        } else if let Some(tab) = self.current() {
+            let current = tab.model.borrow().encoding();
+            if let Some(index) = ENCODINGS
+                .iter()
+                .position(|(_, label)| Encoding::for_label(label.as_bytes()) == Some(current))
+            {
+                dropdown.set_selected(index as u32);
+            }
+        } else {
+            dropdown.set_selected(0);
+        }
+        let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        buttons.set_halign(gtk::Align::End);
+        let cancel = gtk::Button::with_label(locale::tr("Отмена").as_ref());
+        let apply_label = if is_open {
+            locale::tr("Открыть")
+        } else {
+            locale::tr("Применить")
+        };
+        let apply = gtk::Button::with_label(apply_label.as_ref());
+        apply.add_css_class("suggested-action");
+        buttons.append(&cancel);
+        buttons.append(&apply);
+        let body = gtk::Box::new(gtk::Orientation::Vertical, 10);
+        body.set_margin_start(16);
+        body.set_margin_end(16);
+        body.set_margin_top(16);
+        body.set_margin_bottom(16);
+        body.append(&prompt);
+        if let Some(path) = open_path.as_ref() {
+            let filename = gtk::Label::new(Some(
+                &path.file_name().unwrap_or_default().to_string_lossy(),
+            ));
+            filename.set_xalign(0.0);
+            filename.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+            body.append(&filename);
+        }
+        body.append(&dropdown);
+        body.append(&buttons);
+        dialog.set_child(Some(&body));
+        dialog.set_default_widget(Some(&apply));
+        let weak_dialog = dialog.downgrade();
+        cancel.connect_clicked(move |_| {
+            if let Some(dialog) = weak_dialog.upgrade() {
+                dialog.close();
+            }
+        });
+        let weak_state = Rc::downgrade(self);
+        let weak_dialog = dialog.downgrade();
+        let selected = dropdown.downgrade();
+        apply.connect_clicked(move |_| {
+            let (Some(state), Some(dropdown)) = (weak_state.upgrade(), selected.upgrade()) else {
+                return;
+            };
+            let choice = dropdown.selected() as usize;
+            if let Some((_, label)) = ENCODINGS.get(choice)
+                && let Some(encoding) = Encoding::for_label(label.as_bytes())
+            {
+                if let Some(path) = open_path.clone() {
+                    state.open_path_with_encoding(path, Some(encoding));
+                } else if let Some(tab) = state.current() {
+                    let mut model = tab.model.borrow_mut();
+                    if model.encoding() != encoding {
+                        model.set_encoding(encoding);
+                        tab.dirty.set(true);
+                        tab.update_label();
+                    }
+                    state.refresh();
+                }
+            }
+            if let Some(dialog) = weak_dialog.upgrade() {
+                dialog.close();
+            }
+        });
+        dialog.present();
     }
 
     fn save_tab(self: &Rc<Self>, tab: Rc<Tab>, save_as: bool, completion: Completion) {
@@ -875,6 +1168,7 @@ impl Workspace {
                         tab.dirty.set(false);
                         tab.update_label();
                         state.progress.set_text(locale::tr("Сохранено").as_ref());
+                        state.persist_session();
                         state.refresh();
                         completion(true);
                     }
@@ -942,10 +1236,12 @@ impl Workspace {
     fn finish_close(&self, tab: &Rc<Tab>) {
         let last_tab = matches!(self.tabs.borrow().as_slice(), [only] if Rc::ptr_eq(only, tab));
         if last_tab {
+            self.remove_tab(tab);
             self.close_now();
         } else {
             self.remove_tab(tab);
             self.refresh();
+            self.persist_session();
         }
     }
 
@@ -964,6 +1260,7 @@ impl Workspace {
             .cloned()
             .collect();
         if dirty.is_empty() {
+            self.persist_session();
             return glib::Propagation::Proceed;
         }
         let dialog = gtk::AlertDialog::builder()
@@ -1007,6 +1304,7 @@ impl Workspace {
     }
 
     fn close_now(&self) {
+        self.persist_session();
         self.allow_close.set(true);
         self.window.close();
     }
@@ -1240,6 +1538,18 @@ impl Workspace {
         dialog.show(Some(&self.window));
     }
 
+    fn retranslate(&self) {
+        self.menu.set_menu_model(Some(&menus()));
+        if let Some(root) = self.window.child() {
+            retranslate_widget(&root);
+        }
+        self.status.retranslate();
+        for tab in self.tabs.borrow().iter() {
+            tab.update_label();
+        }
+        self.refresh();
+    }
+
     fn install_actions(self: &Rc<Self>, app: &gtk::Application) {
         self.action(app, "new", &["<Primary>n"], |state| {
             state.add_tab(Document::empty(), String::new())
@@ -1278,6 +1588,9 @@ impl Workspace {
                 }
             });
         });
+        self.action(app, "encoding-more", &[], |state| {
+            state.encoding_picker(None)
+        });
         let language = gio::SimpleAction::new_stateful(
             "language",
             Some(glib::VariantTy::STRING),
@@ -1295,16 +1608,40 @@ impl Workspace {
                 match locale::set_preference(preference) {
                     Ok(()) => {
                         action.set_state(&mode.to_variant());
-                        let dialog = gtk::AlertDialog::builder()
-                            .message(locale::tr("Перезапусти tafi, чтобы применить язык.").as_ref())
-                            .build();
-                        dialog.show(Some(&state.window));
+                        state.retranslate();
                     }
                     Err(error) => state.error("Не удалось сохранить выбор языка", &error),
                 }
             }
         });
         self.window.add_action(&language);
+        let encoding = gio::SimpleAction::new_stateful(
+            "encoding",
+            Some(glib::VariantTy::STRING),
+            &UTF_8.name().to_ascii_lowercase().to_variant(),
+        );
+        let weak = Rc::downgrade(self);
+        encoding.connect_change_state(move |action, value| {
+            let Some(mode) = value.and_then(glib::Variant::get::<String>) else {
+                return;
+            };
+            let Some(encoding) = Encoding::for_label(mode.as_bytes()) else {
+                return;
+            };
+            if let Some(state) = weak.upgrade() {
+                if let Some(tab) = state.current() {
+                    let mut model = tab.model.borrow_mut();
+                    if model.encoding() != encoding {
+                        model.set_encoding(encoding);
+                        tab.dirty.set(true);
+                        tab.update_label();
+                    }
+                    action.set_state(&encoding.name().to_ascii_lowercase().to_variant());
+                    state.refresh();
+                }
+            }
+        });
+        self.window.add_action(&encoding);
         self.action(
             app,
             "zoom-in",
@@ -1430,7 +1767,8 @@ fn icon_button(icon: &str, label: &str, class: &str) -> gtk::Button {
     let button = gtk::Button::from_icon_name(icon);
     button.set_has_frame(false);
     button.set_tooltip_text(Some(locale::tr(label).as_ref()));
-    button.update_property(&[gtk::accessible::Property::Label(label)]);
+    let accessible_label = locale::tr(label);
+    button.update_property(&[gtk::accessible::Property::Label(accessible_label.as_ref())]);
     button.add_css_class(class);
     button
 }
@@ -1517,10 +1855,66 @@ fn menus() -> gio::Menu {
                 language.append_item(&item);
             }
             submenu.append_submenu(Some(locale::tr("Язык").as_ref()), &language);
+            let encodings = gio::Menu::new();
+            for (label, mode) in [
+                ("UTF-8", "utf-8"),
+                ("Windows-1251", "windows-1251"),
+                ("KOI8-R", "koi8-r"),
+                ("Windows-1252", "windows-1252"),
+                ("UTF-16 LE", "utf-16le"),
+                ("UTF-16 BE", "utf-16be"),
+                ("Shift_JIS", "shift_jis"),
+                ("GBK", "gbk"),
+            ] {
+                let item = gio::MenuItem::new(Some(locale::tr(label).as_ref()), None);
+                item.set_action_and_target_value(Some("win.encoding"), Some(&mode.to_variant()));
+                encodings.append_item(&item);
+            }
+            submenu.append_submenu(Some(locale::tr("Кодировка").as_ref()), &encodings);
+            submenu.append(
+                Some(locale::tr("Другая кодировка…").as_ref()),
+                Some("win.encoding-more"),
+            );
         }
         menu.append_submenu(Some(locale::tr(title).as_ref()), &submenu);
     }
     menu
+}
+
+fn retranslate_widget(widget: &gtk::Widget) {
+    if let Some(label) = widget.downcast_ref::<gtk::Label>()
+        && !label.has_css_class("editor-tab-label")
+    {
+        let text = label.text();
+        let translated = locale::current(&text);
+        if translated.as_ref() != text {
+            label.set_text(translated.as_ref());
+        }
+    }
+    if let Some(entry) = widget.downcast_ref::<gtk::Entry>()
+        && let Some(text) = entry.placeholder_text()
+    {
+        let translated = locale::current(&text);
+        if translated.as_ref() != text {
+            entry.set_placeholder_text(Some(translated.as_ref()));
+        }
+    }
+    if let Some(button) = widget.downcast_ref::<gtk::Button>()
+        && let Some(text) = button.tooltip_text()
+    {
+        let translated = locale::current(&text);
+        if translated.as_ref() != text {
+            button.set_tooltip_text(Some(translated.as_ref()));
+        }
+        if let Some(accessible) = button.tooltip_text() {
+            button.update_property(&[gtk::accessible::Property::Label(&accessible)]);
+        }
+    }
+    let mut child = widget.first_child();
+    while let Some(current) = child {
+        child = current.next_sibling();
+        retranslate_widget(&current);
+    }
 }
 
 fn worker<T: Send + 'static>(

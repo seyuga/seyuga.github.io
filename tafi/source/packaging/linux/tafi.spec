@@ -1,6 +1,6 @@
 Name:           tafi
 Version:        0.4.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Lightweight text editor for Linux
 License:        LicenseRef-Unspecified
 URL:            https://seyuga.ru/tafi/

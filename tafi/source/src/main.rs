@@ -1,6 +1,7 @@
 mod document;
 mod editor;
 mod locale;
+mod session;
 
 use gtk::{gio, prelude::*};
 use std::cell::OnceCell;
@@ -20,10 +21,15 @@ fn main() -> gtk::glib::ExitCode {
         .application_id(editor::APP_ID)
         .flags(gio::ApplicationFlags::HANDLES_OPEN)
         .build();
-    let workspace = Rc::new(OnceCell::new());
+    let workspace = Rc::new(OnceCell::<Rc<editor::Workspace>>::new());
     let activate = workspace.clone();
     app.connect_activate(move |app| {
+        if let Some(state) = activate.get() {
+            state.present();
+            return;
+        }
         let state = activate.get_or_init(|| editor::Workspace::new(app));
+        state.restore_session();
         state.present();
     });
     app.connect_open(move |app, files, _| {

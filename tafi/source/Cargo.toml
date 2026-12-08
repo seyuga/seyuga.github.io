@@ -12,6 +12,7 @@ name = "tafi"
 path = "src/main.rs"
 
 [dependencies]
+encoding_rs = "0.8.44"
 gtk = { package = "gtk4", version = "=0.11.5", features = ["v4_10"] }
 tempfile = "=3.27.0"
 

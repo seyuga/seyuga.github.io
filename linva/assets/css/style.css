@@ -42,7 +42,7 @@
 .preview-eyebrow{color:var(--accent);font-size:10px;font-weight:750;letter-spacing:.13em}
 .preview-title{color:var(--ink);font-weight:600}
 .preview-caption{margin-top:11px;color:var(--muted);font-size:12px;line-height:1.55}
-.preview-figure .editor{transition:transform .2s ease,box-shadow .2s ease}
+.preview-figure .editor{transition:transform .2s ease}
 .preview-figure:hover .editor{transform:translateY(-2px);box-shadow:0 28px 76px #0005}
 
 /* Понятные пакеты по дистрибутивам */
@@ -51,7 +51,7 @@
 .install-intro h2{margin:16px 0 13px}
 .install-platform{display:inline-flex;align-items:center;margin-top:18px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px}
 .distro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.distro-card{min-width:0;display:flex;flex-direction:column;gap:15px;padding:19px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 26px #0000000a;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.distro-card{min-width:0;display:flex;flex-direction:column;gap:15px;padding:19px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 26px #0000000a;transition:transform .18s ease}
 .distro-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 42%,var(--line));box-shadow:0 14px 34px #00000014}
 .distro-card-featured{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface) 68%);border-color:color-mix(in srgb,var(--accent) 34%,var(--line))}
 .distro-heading{display:flex;align-items:flex-start;gap:11px;min-width:0}
@@ -63,7 +63,7 @@
 .distro-name h3{font-size:15px;line-height:1.35;letter-spacing:-.01em}
 .distro-name p{margin-top:4px;color:var(--muted);font-size:12px;line-height:1.4}
 .package-badge{flex:none;padding:5px 7px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font:600 9px/1 ui-monospace,monospace;letter-spacing:.04em}
-.download-button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:650;transition:transform .16s ease,border-color .16s ease,background-color .16s ease}
+.download-button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:650;transition:transform .16s ease}
 .download-button:hover{transform:translateY(-1px);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
 .download-button:active{transform:translateY(0)}
 .distro-card-featured>.download-button{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
@@ -91,3 +91,5 @@
 @media(max-width:850px){.install{padding-block:58px 70px}.install-intro{margin-bottom:26px}}
 @media(max-width:560px){.preview-head{margin-bottom:9px}.preview-caption{font-size:11px}.install{padding-block:52px 60px}.install-intro{margin-bottom:22px}.distro-grid{grid-template-columns:1fr;gap:11px}.distro-card{padding:16px}.install-footer{flex-direction:column;gap:14px}.install-footer>p{line-height:1.7}}
 @media(prefers-reduced-motion:reduce){.preview-figure .editor,.distro-card,.download-button{transition:none}.preview-figure:hover .editor,.distro-card:hover,.download-button:hover{transform:none}}
+
+.download-button,.copy-command,.install-steps summary,.old-releases summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}

@@ -1,6 +1,8 @@
 # tafi 0.4.0 beta
 
-**tafi** is a lightweight Rust and GTK text editor for Linux. It focuses on notes, settings files, and large logs. The interface uses Russian on Russian-language systems and English for every other system locale.
+**tafi** is a lightweight Rust and GTK text editor for Linux. It focuses on notes, settings files, and large logs. By default, the interface follows the system language. Change it in **View → Language → System / Russian / English**; the choice is stored in `~/.config/tafi/preferences.ini` and applies after restarting. Neutral `C`/`POSIX` locale values do not hide a specific system language.
+
+The 0.4.0 packages currently linked from the website predate this language-menu fix. The updated source has been checked, but refreshed packages have not been published.
 
 [Website and downloads](https://seyuga.ru/tafi/) · [GitHub source](https://github.com/seyuga/seyuga.github.io/tree/main/tafi/source) · [Changelog](CHANGELOG.md) · [Verification notes](docs/verification.md)
 
@@ -33,7 +35,9 @@ The project license has not been selected yet. Do not redistribute modified buil
 
 # tafi 0.4.0 beta
 
-**tafi** is a lightweight Rust and GTK text editor for Linux, designed for notes, settings files, and large logs. It selects Russian on Russian-language systems and English for all other system locales.
+**tafi** is a lightweight Rust and GTK text editor for Linux, designed for notes, settings files, and large logs. By default, the interface follows the system language. Change it in **Вид → Язык → Система / Русский / English**; the choice is stored in `~/.config/tafi/preferences.ini` and applies after restarting. Neutral `C`/`POSIX` locale values do not hide a specific system language.
+
+The 0.4.0 packages currently linked from the website predate this language-menu fix. The updated source has been checked, but refreshed packages have not been published.
 
 [Website and downloads](https://seyuga.ru/tafi/) · [Source on GitHub](https://github.com/seyuga/seyuga.github.io/tree/main/tafi/source) · [Changelog](CHANGELOG.md) · [Verification notes](docs/verification.md)
 

@@ -1278,6 +1278,33 @@ impl Workspace {
                 }
             });
         });
+        let language = gio::SimpleAction::new_stateful(
+            "language",
+            Some(glib::VariantTy::STRING),
+            &locale::preference().key().to_variant(),
+        );
+        let weak = Rc::downgrade(self);
+        language.connect_change_state(move |action, value| {
+            let Some(mode) = value.and_then(glib::Variant::get::<String>) else {
+                return;
+            };
+            let Some(preference) = locale::Preference::from_key(&mode) else {
+                return;
+            };
+            if let Some(state) = weak.upgrade() {
+                match locale::set_preference(preference) {
+                    Ok(()) => {
+                        action.set_state(&mode.to_variant());
+                        let dialog = gtk::AlertDialog::builder()
+                            .message(locale::tr("Перезапусти tafi, чтобы применить язык.").as_ref())
+                            .build();
+                        dialog.show(Some(&state.window));
+                    }
+                    Err(error) => state.error("Не удалось сохранить выбор языка", &error),
+                }
+            }
+        });
+        self.window.add_action(&language);
         self.action(
             app,
             "zoom-in",
@@ -1480,6 +1507,16 @@ fn menus() -> gio::Menu {
         let submenu = gio::Menu::new();
         for (label, action) in items {
             submenu.append(Some(locale::tr(label).as_ref()), Some(action));
+        }
+        if title == "Вид" {
+            let language = gio::Menu::new();
+            for (label, mode) in [("Система", "system"), ("Русский", "ru"), ("English", "en")]
+            {
+                let item = gio::MenuItem::new(Some(locale::tr(label).as_ref()), None);
+                item.set_action_and_target_value(Some("win.language"), Some(&mode.to_variant()));
+                language.append_item(&item);
+            }
+            submenu.append_submenu(Some(locale::tr("Язык").as_ref()), &language);
         }
         menu.append_submenu(Some(locale::tr(title).as_ref()), &submenu);
     }

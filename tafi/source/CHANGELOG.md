@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 beta · исправление после публикации
+
+- Исправлено определение языка: нейтральная `C`/`POSIX` не перекрывает русскую локаль из `LANG`.
+- Добавлен выбор **Система / Русский / English** в меню **Вид → Язык**. Он хранится отдельно от настроек нижней панели и применяется после перезапуска.
+- Эти правки пока только в исходном коде; обновлённые пакеты не выпускались.
+
 ## 0.4.0 beta
 
 - Renamed the application and command to **tafi** (lowercase), including its application ID, desktop entry, icons, source paths, and Linux package names.
@@ -10,4 +16,4 @@
 
 ## Previous release
 
-The prior release was 0.3.0. Earlier package archives and compatibility redirects are retained only to support existing links and upgrades.
+The prior release was 0.3.0. Old `linva` and `rievy` site directories have since been removed from the current repository tree; package metadata still supports in-place upgrades.

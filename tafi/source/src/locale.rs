@@ -1,26 +1,130 @@
 use std::borrow::Cow;
-use std::sync::OnceLock;
+use std::io;
+use std::path::PathBuf;
+use std::sync::{Mutex, OnceLock};
 
-static IS_RUSSIAN: OnceLock<bool> = OnceLock::new();
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Preference {
+    System,
+    Russian,
+    English,
+}
+
+impl Preference {
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::System => "system",
+            Self::Russian => "ru",
+            Self::English => "en",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Self> {
+        match key.trim() {
+            "system" => Some(Self::System),
+            "ru" => Some(Self::Russian),
+            "en" => Some(Self::English),
+            _ => None,
+        }
+    }
+}
+
+static PREFERENCE: OnceLock<Mutex<Preference>> = OnceLock::new();
+
+pub fn preference() -> Preference {
+    *PREFERENCE
+        .get_or_init(|| Mutex::new(read_preference()))
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+pub fn set_preference(preference: Preference) -> io::Result<()> {
+    let path = preference_path();
+    let parent = path.parent().expect("language preference has a parent");
+    std::fs::create_dir_all(parent)?;
+    let temporary = path.with_extension("ini.tmp");
+    std::fs::write(
+        &temporary,
+        format!("[Language]\nmode={}\n", preference.key()),
+    )?;
+    std::fs::rename(temporary, path)?;
+    *PREFERENCE
+        .get_or_init(|| Mutex::new(read_preference()))
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = preference;
+    Ok(())
+}
+
+fn preference_path() -> PathBuf {
+    let config_dir = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
+        .unwrap_or_else(|| PathBuf::from(".config"));
+    config_dir.join("tafi").join("preferences.ini")
+}
+
+fn read_preference() -> Preference {
+    std::fs::read_to_string(preference_path())
+        .ok()
+        .and_then(|contents| {
+            contents.lines().find_map(|line| {
+                line.trim()
+                    .strip_prefix("mode=")
+                    .and_then(Preference::from_key)
+            })
+        })
+        .unwrap_or(Preference::System)
+}
 
 /// Russian is selected only when the effective system message locale is Russian.
 /// Every other locale, including C/POSIX, uses English.
 pub fn is_russian() -> bool {
-    *IS_RUSSIAN.get_or_init(|| {
-        let locale = ["LC_ALL", "LC_MESSAGES"]
-            .into_iter()
-            .filter_map(|key| std::env::var(key).ok())
-            .find(|value| !value.is_empty())
-            .or_else(|| {
-                std::env::var("LANGUAGE")
-                    .ok()
-                    .and_then(|value| value.split(':').next().map(str::to_owned))
+    match preference() {
+        Preference::System => system_is_russian(),
+        Preference::Russian => true,
+        Preference::English => false,
+    }
+}
+
+fn system_is_russian() -> bool {
+    detect_system_language(
+        std::env::var("LC_ALL").ok().as_deref(),
+        std::env::var("LC_MESSAGES").ok().as_deref(),
+        std::env::var("LANGUAGE").ok().as_deref(),
+        std::env::var("LANG").ok().as_deref(),
+    )
+}
+
+fn detect_system_language(
+    lc_all: Option<&str>,
+    lc_messages: Option<&str>,
+    language: Option<&str>,
+    lang: Option<&str>,
+) -> bool {
+    let locale = [lc_all, lc_messages]
+        .into_iter()
+        .flatten()
+        .find(|value| is_specific_locale(value))
+        .or_else(|| {
+            language.and_then(|value| {
+                value
+                    .split(':')
+                    .find(|candidate| is_specific_locale(candidate))
             })
-            .or_else(|| std::env::var("LANG").ok())
-            .unwrap_or_default()
-            .to_ascii_lowercase();
-        locale_is_russian(&locale)
-    })
+        })
+        .or_else(|| lang.filter(|value| is_specific_locale(value)))
+        .unwrap_or_default();
+    locale_is_russian(locale)
+}
+
+fn is_specific_locale(locale: &str) -> bool {
+    let language = locale
+        .split(['_', '.', '@', '-'])
+        .next()
+        .unwrap_or_default();
+    !language.is_empty()
+        && !language.eq_ignore_ascii_case("c")
+        && !language.eq_ignore_ascii_case("posix")
 }
 
 fn locale_is_russian(locale: &str) -> bool {
@@ -111,6 +215,15 @@ pub fn tr<'a>(source: &'a str) -> Cow<'a, str> {
         "Части большого файла" => "Large file pages",
         "Кнопка поиска" => "Search button",
         "Нижняя панель" => "Status bar",
+        "Язык" => "Language",
+        "Система" => "System",
+        "Русский" => "Russian",
+        "Перезапусти tafi, чтобы применить язык." => {
+            "Restart tafi to apply the language."
+        }
+        "Не удалось сохранить выбор языка" => {
+            "Could not save the language choice"
+        }
         "Сбросить порядок" => "Reset order",
         "Перетащить строку" => "Drag row",
         "Разделяет элементы нижней панели на левую и правую части" => {

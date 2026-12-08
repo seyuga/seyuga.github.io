@@ -11,6 +11,7 @@ test('32 stable lessons, eight modules and one changed review per lesson', () =>
   assert.equal(lessons.length,32);
   assert.equal(lessonById.size,32);
   for (const lesson of lessons) {
+    assert.ok(lesson.outcome.length > 15);
     assert.notDeepEqual(lesson.train,lesson.review);
     for (const mode of ['train','review']) {
       const variant=lesson[mode];

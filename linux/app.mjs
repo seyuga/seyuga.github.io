@@ -192,7 +192,7 @@ function renderStep(session) {
     const result = draft.assisted ? 'Попытка выполнена с помощью.' : 'Самостоятельно.';
     const repeatNote = repeat?.due ? 'Следующее повторение ' + asDate(repeat.due) + '.' : 'Урок закреплён. Его можно открыть из раздела «Повторение».';
     stepCard.classList.add('lesson-end');
-    stepCard.replaceChildren(node('h2',{id:'step-heading',tabindex:'-1'},success),paragraph(lesson.use),
+    stepCard.replaceChildren(node('h2',{id:'step-heading',tabindex:'-1'},success),paragraph(lesson.outcome),paragraph(lesson.use,'lesson-copy completion-use'),
       paragraph(result+' '+repeatNote,'feedback good'),
       ...(lesson.practice ? [node('details',{class:'sources'},node('summary',{},'На своём компьютере'),paragraph(lesson.practice))] : []),
       wrapper(mode === 'train' && next && completedCount(store.data) < lessons.length ? primary('Дальше · '+next.title,route(next.id)) :
@@ -314,7 +314,7 @@ function showLesson(lesson,mode) {
   }
   const record = store.data.records[lesson.id];
   const variant = lesson[mode], saved = record?.drafts[mode], key = mode+'/'+lesson.id;
-  const memory = logs.get(key) || {log:[],history:[]};
+  const memory = (saved && logs.get(key)) || {log:[],history:[]};
   logs.set(key,memory);
   const session = {lesson,mode,memory,draft:saved ? structuredClone(saved) : start(lesson,mode),
     historyAt:memory.history.length,historyDraft:''};

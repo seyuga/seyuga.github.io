@@ -127,6 +127,7 @@ try {
   await expectStep(page,'Урок пройден');
   await waitRecord(page,'files-copy','status','Пройден');
   assert.equal((await storage(page)).records['files-copy'].independent,true);
+  assert.match(await page.locator('.lesson-end').innerText(),/копия получила новое имя/);
   await page.getByRole('button',{name:'Начать задание заново'}).click();
   await page.getByRole('button',{name:'Подсказка',exact:true}).click();
   await cmd(page,'cp отчёт.txt ~/Архив');

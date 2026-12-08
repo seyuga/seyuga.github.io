@@ -151,6 +151,7 @@ details.training-card[open] summary { margin-bottom: .8rem; }
 .lesson-nav { margin-top: 1.3rem; display: flex; justify-content: space-between; gap: .65rem; flex-wrap: wrap; }
 .lesson-end .button-row { margin-top: .78rem; }
 .lesson-end h2 { color: var(--success); }
+.completion-use { margin-top: .55rem; }
 .page-intro { margin-bottom: 1.3rem; }
 .page-intro p { margin-top: .5rem; color: var(--muted); max-width: 75ch; }
 .review-list { list-style: none; display: grid; gap: .55rem; margin: .6rem 0 1.45rem; padding: 0; }

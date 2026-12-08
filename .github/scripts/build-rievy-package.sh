@@ -56,11 +56,12 @@ case "$DISTRO" in
     ;;
   fedora45)
     dnf install -y ca-certificates cargo curl gcc pkgconf-pkg-config gtk4-devel glib2-devel rpm-build dbus-daemon xorg-x11-server-Xvfb xdotool
-    install_rust
+    cargo --version
+    cargo fetch --locked
     topdir="$(mktemp -d)"
     trap 'rm -rf -- "$topdir"' EXIT
     mkdir -p "$topdir"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
-    tar --exclude='./.git' --exclude='./target' --exclude='./dist' --exclude='./.devtools' -czf "$topdir/SOURCES/rievy-0.3.0.tar.gz" .
+    tar --transform='s,^\\.,rievy-0.3.0,' --exclude='./.git' --exclude='./target' --exclude='./dist' --exclude='./.devtools' -czf "$topdir/SOURCES/rievy-0.3.0.tar.gz" .
     cp packaging/linux/rievy.spec "$topdir/SPECS/rievy.spec"
     rpmbuild -ba --define "_topdir $topdir" "$topdir/SPECS/rievy.spec"
     mkdir -p dist

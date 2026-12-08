@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f2f1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#171719" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#171719">
-  <meta name="description" content="Rievy — лёгкий текстовый редактор для Linux. Открывай и редактируй заметки, настройки и большие логи.">
+    <meta name="description" content="Rievy — лёгкий текстовый редактор для Linux. Открывай и редактируй заметки, настройки и большие логи.">
   <link rel="icon" href="icon.png" type="image/png">
   <title>Rievy — текстовый редактор для Linux</title>
   <link rel="canonical" href="https://seyuga.ru/rievy/">
-  <link rel="stylesheet" href="assets/css/style.css?v=0.3.0-site">
+  <link rel="stylesheet" href="assets/css/style.css?v=0.3.0-site-2">
 </head>
 <body>
   <a class="skip-link" href="#content">Перейти к содержимому</a>
@@ -47,8 +46,7 @@
       <div class="install-intro">
         <p class="version"><span class="version-dot"></span> Бета-версия · 0.3.0</p>
         <h2 id="install-title">Скачать Rievy</h2>
-        <p class="install-copy">Rievy 0.3.0 доступен для Arch и CachyOS, Ubuntu 24.04, Debian 13 и Fedora 45.</p>
-        <p class="install-platform">Rievy 0.3.0 · Linux x86-64 · Arch / CachyOS · Ubuntu · Debian · Fedora</p>
+        <p class="install-copy">Выбери дистрибутив — в карточке будет пакет и короткий способ установки.</p>
       </div>
       <div class="install-tabs" role="tablist" aria-label="Выбор дистрибутива и способа установки">
         <button class="install-tab" type="button" role="tab" id="tab-arch" aria-selected="true" aria-controls="panel-arch" data-install-tab>Arch · CachyOS</button>
@@ -59,24 +57,24 @@
         <button class="install-tab" type="button" role="tab" id="tab-source" aria-selected="false" aria-controls="panel-source" data-install-tab tabindex="-1">Из исходников</button>
       </div>
       <div class="distro-grid">
-        <article class="distro-card distro-card-featured install-panel" id="panel-arch" role="tabpanel" aria-labelledby="tab-arch">
+        <article class="distro-card install-panel" id="panel-arch" role="tabpanel" aria-labelledby="tab-arch">
           <div class="distro-heading"><span class="distro-mark" aria-hidden="true">A</span><div class="distro-name"><h3 id="arch-title">Arch Linux и CachyOS</h3><p>Manjaro отдельно не проверялся</p></div><span class="package-badge">PACMAN</span></div>
           <a class="download-button" href="downloads/experimental/rievy-0.3.0-1-x86_64.pkg.tar.zst" download aria-label="Скачать Rievy 0.3.0 для Arch Linux и CachyOS"><span>Скачать пакет</span><span class="download-format">.pkg.tar.zst <span aria-hidden="true">↓</span></span></a>
           <details class="install-steps"><summary>Как установить</summary><p>Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-arch">sudo pacman -U ./rievy-0.3.0-1-x86_64.pkg.tar.zst</code><button class="copy-command" data-copy="cmd-arch" type="button" hidden aria-label="Скопировать команду установки для Arch Linux">Копировать</button></div><p>Или установи одной командой:</p><div class="command-row"><code id="cmd-arch-script">curl -fsSL https://seyuga.ru/rievy/install.sh | bash</code><button class="copy-command" data-copy="cmd-arch-script" type="button" hidden aria-label="Скопировать команду установки Rievy">Копировать</button></div></details>
         </article>
         <article class="distro-card install-panel" id="panel-ubuntu" role="tabpanel" aria-labelledby="tab-ubuntu">
           <div class="distro-heading"><span class="distro-mark distro-mark-deb" aria-hidden="true">U</span><div class="distro-name"><h3 id="ubuntu-title">Ubuntu 24.04</h3><p>Rievy 0.3.0 · .deb · бета</p></div><span class="package-badge">APT</span></div>
-          <a class="download-button" href="downloads/experimental/rievy_0.3.0_ubuntu2404_amd64.deb" download aria-label="Скачать Rievy 0.3.0 для Ubuntu 24.04"><span>Rievy 0.3.0</span><span class="download-format">.deb <span aria-hidden="true">↓</span></span></a>
+          <a class="download-button" href="downloads/experimental/rievy_0.3.0_ubuntu2404_amd64.deb" download aria-label="Скачать Rievy 0.3.0 для Ubuntu 24.04"><span>Скачать пакет</span><span class="download-format">.deb <span aria-hidden="true">↓</span></span></a>
           <details class="install-steps"><summary>Как установить</summary><p>Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-ubuntu">sudo apt install ./rievy_0.3.0_ubuntu2404_amd64.deb</code><button class="copy-command" data-copy="cmd-ubuntu" type="button" hidden aria-label="Скопировать команду установки для Ubuntu">Копировать</button></div></details>
         </article>
         <article class="distro-card install-panel" id="panel-debian" role="tabpanel" aria-labelledby="tab-debian">
           <div class="distro-heading"><span class="distro-mark distro-mark-deb" aria-hidden="true">D</span><div class="distro-name"><h3 id="debian-title">Debian 13</h3><p>Rievy 0.3.0 · .deb · бета</p></div><span class="package-badge">APT</span></div>
-          <a class="download-button" href="downloads/experimental/rievy_0.3.0_debian13_amd64.deb" download aria-label="Скачать Rievy 0.3.0 для Debian 13"><span>Rievy 0.3.0</span><span class="download-format">.deb <span aria-hidden="true">↓</span></span></a>
+          <a class="download-button" href="downloads/experimental/rievy_0.3.0_debian13_amd64.deb" download aria-label="Скачать Rievy 0.3.0 для Debian 13"><span>Скачать пакет</span><span class="download-format">.deb <span aria-hidden="true">↓</span></span></a>
           <details class="install-steps"><summary>Как установить</summary><p>Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-debian">sudo apt install ./rievy_0.3.0_debian13_amd64.deb</code><button class="copy-command" data-copy="cmd-debian" type="button" hidden aria-label="Скопировать команду установки для Debian">Копировать</button></div><p class="compat-note">Если окно не запускается в Wayland, попробуй <code>GDK_BACKEND=x11 rievy</code>. <a href="https://bugs.debian.org/1144670">Подробнее об ошибке GTK</a>.</p></details>
         </article>
         <article class="distro-card install-panel" id="panel-fedora" role="tabpanel" aria-labelledby="tab-fedora">
           <div class="distro-heading"><span class="distro-mark distro-mark-rpm" aria-hidden="true">F</span><div class="distro-name"><h3 id="fedora-title">Fedora 45</h3><p>Rievy 0.3.0 · .rpm · бета</p></div><span class="package-badge">DNF</span></div>
-          <a class="download-button" href="downloads/experimental/rievy-0.3.0-1.fc45.x86_64.rpm" download aria-label="Скачать Rievy 0.3.0 для Fedora 45"><span>Rievy 0.3.0</span><span class="download-format">.rpm <span aria-hidden="true">↓</span></span></a>
+          <a class="download-button" href="downloads/experimental/rievy-0.3.0-1.fc45.x86_64.rpm" download aria-label="Скачать Rievy 0.3.0 для Fedora 45"><span>Скачать пакет</span><span class="download-format">.rpm <span aria-hidden="true">↓</span></span></a>
           <details class="install-steps"><summary>Как установить</summary><p>Открой терминал в папке «Загрузки» и выполни:</p><div class="command-row"><code id="cmd-fedora">sudo dnf install ./rievy-0.3.0-1.fc45.x86_64.rpm</code><button class="copy-command" data-copy="cmd-fedora" type="button" hidden aria-label="Скопировать команду установки для Fedora">Копировать</button></div></details>
         </article>
         <article class="distro-card install-panel install-unavailable" id="panel-flatpak" role="tabpanel" aria-labelledby="tab-flatpak">
@@ -95,7 +93,7 @@ cargo build --release --locked
         </article>
       </div>
       <div class="install-footer">
-        <p>Rievy 0.3.0 — бета. Пакеты доступны для Arch/CachyOS, Ubuntu 24.04, Debian 13 и Fedora 45. <a href="downloads/experimental/SHA256SUMS">Контрольные суммы</a><span aria-hidden="true"> · </span><a href="https://github.com/seyuga/seyuga.github.io/tree/main/rievy/source">Исходный код на GitHub</a><span aria-hidden="true"> · </span><a href="https://github.com/seyuga/seyuga.github.io/blob/main/rievy/source/CHANGELOG.md">Что нового</a></p>
+        <p>Rievy 0.3.0 — бета для Linux x86-64. <a href="downloads/experimental/SHA256SUMS">Контрольные суммы</a><span aria-hidden="true"> · </span><a href="https://github.com/seyuga/seyuga.github.io/tree/main/rievy/source">Исходный код на GitHub</a><span aria-hidden="true"> · </span><a href="https://github.com/seyuga/seyuga.github.io/blob/main/rievy/source/CHANGELOG.md">Что нового</a></p>
         <details class="old-releases" id="previous-releases"><summary>Предыдущие выпуски</summary><p><strong>Архив Linva 0.2.0:</strong> <a href="/linva/downloads/experimental/linva_0.2.0_ubuntu2404_amd64.deb">Ubuntu</a> · <a href="/linva/downloads/experimental/linva_0.2.0_debian13_amd64.deb">Debian</a> · <a href="/linva/downloads/experimental/linva-0.2.0-1.fc45.x86_64.rpm">Fedora</a> · <a href="/linva/downloads/experimental/linva-0.2.0-test.flatpak">Flatpak</a></p><p><a href="/linva/downloads/archive/linva-0.1.9-1-x86_64.pkg.tar.zst">0.1.9</a> · <a href="/linva/downloads/archive/linva-0.1.8-1-x86_64.pkg.tar.zst">0.1.8</a> · <a href="/linva/downloads/archive/linva-0.1.7-1-x86_64.pkg.tar.zst">0.1.7</a> · <a href="/linva/downloads/archive/SHA256SUMS">SHA-256 архива</a></p></details>
       </div>
       <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>

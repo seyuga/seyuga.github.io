@@ -893,6 +893,22 @@ html[data-color-mode="light"] .settings-modes::before { transform: translateX(ca
 }
 
 /* Раскрытие обновлённой страницы из центра текущего экрана. */
+.appearance-changing .nav {
+  transition: background-color 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 700ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 700ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.appearance-changing .nav :is(.nav-brand, .ai-mark, .nav-links a, .nav-burger, .settings-button) {
+  transition: color 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 700ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 700ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* Переход цветов для браузеров без переходов отдельного элемента. */
+:where(html.appearance-fallback body, html.appearance-fallback body *) {
+  transition: color 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 700ms cubic-bezier(0.4, 0, 0.2, 1), fill 700ms ease, stroke 700ms ease;
+}
 html:active-view-transition .settings-language { transition-property: border-color; }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(root) { animation: none; }
@@ -904,14 +920,13 @@ html:active-view-transition .settings-language { transition-property: border-col
 ::view-transition-old(root) { animation: none; z-index: 1; }
 ::view-transition-new(root) {
   z-index: 2;
-  mask-image: radial-gradient(circle closest-side, #000 max(0px, calc(100% - 40px)), transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 max(0px, calc(100% - var(--appearance-feather, 96px))), transparent 100%);
   mask-repeat: no-repeat;
-  animation: appearance-reveal 220ms cubic-bezier(0.36, 0.1, 0.24, 1) both;
+  animation: appearance-reveal var(--appearance-duration, 600ms) cubic-bezier(0.4, 0, 0.2, 1) both;
 }
-.site-content::view-transition-new(root) { animation-duration: 420ms; }
 @keyframes appearance-reveal {
   from { mask-size: 0px 0px; mask-position: center var(--appearance-center); opacity: 0; }
-  18% { opacity: 1; }
+  12% { opacity: 1; }
   to {
     mask-size: var(--appearance-diameter) var(--appearance-diameter);
     mask-position: center calc(var(--appearance-center) - var(--appearance-diameter) / 2);
@@ -4434,33 +4449,58 @@ window.I18N.zh = {
   var siteContent = document.getElementById("siteContent");
   var canRevealContent = typeof siteContent.startViewTransition === "function";
   var viewChange = null;
-  function revealViewChange() {
+  var appearanceFallbackTimer = 0;
+  function changeAppearanceWithoutScope() {
+    var root = document.documentElement;
+    root.classList.add("appearance-fallback");
+    // Let the browser record the current colors before changing the theme.
+    void root.offsetWidth;
+    applyViewChange();
+    clearTimeout(appearanceFallbackTimer);
+    appearanceFallbackTimer = setTimeout(function () {
+      root.classList.remove("appearance-fallback");
+    }, 750);
+  }
+  function revealViewChange(kind) {
+    var languageChange = kind === "language";
     var scope = canRevealContent ? siteContent : document;
+    if (!languageChange && !canRevealContent && !reduceMotion) {
+      changeAppearanceWithoutScope();
+      return;
+    }
     if (reduceMotion || typeof scope.startViewTransition !== "function") {
       applyViewChange();
       return;
     }
     if (viewChange) {
       // The incoming image is live. Later choices update the same wave.
+      if (!languageChange) document.documentElement.classList.add("appearance-changing");
       if (viewChange.applied) applyViewChange();
       return;
     }
 
     var root = document.documentElement;
-    var diameter = Math.ceil(Math.hypot(root.clientWidth, root.clientHeight)) + 84;
+    var feather = languageChange ? 40 : Math.min(104, Math.max(56, Math.min(root.clientWidth, root.clientHeight) * 0.09));
+    var diameter = Math.ceil(Math.hypot(root.clientWidth, root.clientHeight) + 2 * feather + 16);
     var center = root.clientHeight / 2;
     if (canRevealContent) center -= siteContent.getBoundingClientRect().top;
+    root.style.setProperty("--appearance-duration", (languageChange ? (canRevealContent ? 420 : 220) : 700) + "ms");
+    root.style.setProperty("--appearance-feather", feather + "px");
     root.style.setProperty("--appearance-diameter", diameter + "px");
     root.style.setProperty("--appearance-center", center + "px");
     var change = { applied: false };
     viewChange = change;
     var transition = scope.startViewTransition(function () {
+      if (!languageChange) root.classList.add("appearance-changing");
       applyViewChange();
       change.applied = true;
     });
     transition.ready.catch(function () {});
     function clearTransition() {
-      if (viewChange === change) viewChange = null;
+      if (viewChange === change) {
+        viewChange = null;
+        root.classList.remove("appearance-changing");
+      }
     }
     transition.finished.then(clearTransition, clearTransition);
   }
@@ -4491,7 +4531,7 @@ window.I18N.zh = {
       if (!event.detail && !languageList.inert) setLanguageListOpen(false, true);
       if (language.id !== requestedLanguage) {
         requestedLanguage = language.id;
-        revealViewChange();
+        revealViewChange("language");
       }
     });
     languageList.firstElementChild.append(button);

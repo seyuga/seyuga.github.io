@@ -935,13 +935,19 @@ html:active-view-transition .settings-language { transition-property: border-col
 .nav-brand::before, .nav-links::before { border-color: rgba(var(--rgb-1), 0.34); }
 .nav-brand { font-size: var(--type-control); font-weight: 750;
   letter-spacing: -0.025em; gap: 0.34em; padding: 14px 20px; }
-/* SVG-звезда: без clip-path, одинаково рисуется на десктопе и на телефоне */
-.nav-brand .star {
-  width: 13px; height: 13px; flex: 0 0 auto; display: block;
-  color: var(--c1); background: none;
-  transform-origin: 50% 50%;
-  animation: spin-slow 16s linear infinite;
+/* Зеркальные полушария в шапке и подвале */
+.ai-mark { display: block; color: var(--c1); }
+.nav-brand .ai-mark { width: 24px; height: 24px; flex: 0 0 auto; }
+.ai-mark-turn {
+  transform-box: view-box; transform-origin: center;
+  animation: mark-turn 9s linear infinite;
 }
+@keyframes mark-turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.ai-mark-half {
+  fill: none; stroke: currentColor; stroke-width: 4.2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ai-mark-half circle { fill: currentColor; stroke: none; }
 .nav-links::before { inset: -9px -12px; }
 .nav-links { gap: 3px; }
 .nav-links a {
@@ -1169,7 +1175,7 @@ html:active-view-transition .settings-language { transition-property: border-col
   .tl-events .yr { padding-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-brand .star { animation: none; }
+  .ai-mark-turn { animation: none; }
 }
 
 /* Reading, keyboard use and long educational content */
@@ -1275,8 +1281,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:2px solid v
     rgba(255, 255, 255, 0) 100%);
 }
 .foot-rule svg {
-  position: absolute; left: 50%; top: 50%; width: 12px; height: 12px;
-  transform: translate(-50%, -50%); fill: var(--c1); opacity: 0.85;
+  position: absolute; left: 50%; top: 50%; width: 30px; height: 30px;
+  transform: translate(-50%, -50%); opacity: 0.85;
 }
 .foot-inner {
   display: flex; justify-content: space-between; align-items: baseline; gap: 10px 24px; flex-wrap: wrap;
@@ -1400,6 +1406,21 @@ html[data-color-mode="light"][data-theme="green"] { --rgb-1: 21, 108, 75; }
   .reveal { opacity: 1; transform: none; }
 }
 
+/* Настройки в общей навигационной панели. */
+.nav .tools { position: relative; right: auto; bottom: auto; z-index: 4; flex: none; margin-left: 8px; }
+.nav .settings-button { background: transparent; box-shadow: none; border-color: transparent; }
+.nav .settings-panel {
+  top: calc(100% + var(--settings-gap)); bottom: auto; right: 0;
+  max-height: min(620px, calc(100dvh - 100px));
+  transform: translateY(-5px);
+}
+.nav .settings-panel.open { transform: none; }
+@media (max-width: 900px) {
+  .nav .tools { margin-left: auto; }
+  .nav .nav-burger { margin-left: 4px; }
+  .nav .settings-panel { right: -60px; width: min(380px, calc(100vw - 32px)); }
+}
+
 </style>
 </head>
 <body>
@@ -1414,7 +1435,23 @@ html[data-color-mode="light"][data-theme="green"] { --rgb-1: 21, 108, 75; }
 </style><div class="noscript-note">Для интерактивных карточек, фактов и теста включите JavaScript. Полная хронология, сведения об учёных и список источников доступны ниже. / Enable JavaScript for the interactive cards, facts and quiz. The full timeline, scientists and sources are available below.</div></noscript>
 
 <nav class="nav" id="nav">
-  <a class="nav-brand" href="#hero"><span data-i18n="brand1">История</span><svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="currentColor"/></svg><span data-i18n="brand2">ИИ</span></a>
+  <a class="nav-brand" href="#hero"><span data-i18n="brand1">История</span>
+    <svg class="ai-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <g class="ai-mark-turn">
+        <g class="ai-mark-half">
+          <path d="M46 23 C42 16 31 15 26 24 C19 24 13 30 14 39 C8 44 8 55 15 61 C14 70 21 78 30 78 C34 85 43 86 46 79 Z"/>
+          <path d="M43 34 Q38 29 33 34 L27 41 Q23 47 28 51 L36 59 Q40 63 43 60 Q40 49 43 34 Z M46 34 H43 M15 50 Q21 48 27 50 M43 60 L46 63"/>
+          <circle cx="33" cy="34" r="3.3"/><circle cx="36" cy="59" r="3.3"/>
+        </g>
+        <g class="ai-mark-half" transform="translate(100 0) scale(-1 1)">
+          <path d="M46 23 C42 16 31 15 26 24 C19 24 13 30 14 39 C8 44 8 55 15 61 C14 70 21 78 30 78 C34 85 43 86 46 79 Z"/>
+          <path d="M43 34 Q38 29 33 34 L27 41 Q23 47 28 51 L36 59 Q40 63 43 60 Q40 49 43 34 Z M46 34 H43 M15 50 Q21 48 27 50 M43 60 L46 63"/>
+          <circle cx="33" cy="34" r="3.3"/><circle cx="36" cy="59" r="3.3"/>
+        </g>
+      </g>
+    </svg>
+    <span data-i18n="brand2">ИИ</span>
+  </a>
   <div class="nav-links" id="navLinks">
     <span class="nav-indicator" id="navIndicator"></span>
     <a href="#timeline" data-i18n="nav_timeline">Хронология</a>
@@ -1422,6 +1459,43 @@ html[data-color-mode="light"][data-theme="green"] { --rgb-1: 21, 108, 75; }
     <a href="#facts" data-i18n="nav_facts">Факты</a>
     <a href="#quiz" data-i18n="nav_quiz">Тест</a>
     <a href="#about" data-i18n="nav_about">Об авторе</a>
+  </div>
+  <div class="tools" id="tools">
+    <button class="settings-button" id="settingsBtn" type="button"
+      aria-expanded="false" aria-controls="settingsPanel" aria-label="Настройки"
+      data-i18n="settings" data-i18n-attr="aria-label" title="Настройки">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="settings-gear">
+          <path d="m10 3-.6 2.5-1.5.9-2.5-.7-2 3.5 1.8 1.8v2l-1.8 1.8 2 3.5 2.5-.7 1.5.9.6 2.5h4l.6-2.5 1.5-.9 2.5.7 2-3.5-1.8-1.8v-2l1.8-1.8-2-3.5-2.5.7-1.5-.9L14 3Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </g>
+      </svg>
+    </button>
+    <section class="settings-panel" id="settingsPanel" aria-labelledby="settingsTitle" inert>
+      <h2 class="settings-title" id="settingsTitle" data-i18n="settings">Настройки</h2>
+      <fieldset class="settings-group">
+        <legend data-i18n="mode_label">Тема</legend>
+        <div class="settings-modes">
+          <label class="settings-choice"><input type="radio" name="color-mode" value="dark" checked><span data-i18n="dark_mode">Тёмная</span></label>
+          <label class="settings-choice"><input type="radio" name="color-mode" value="light"><span data-i18n="light_mode">Светлая</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="settings-group">
+        <legend data-i18n="theme_label">Цвет</legend>
+        <div class="settings-palette" id="settingsPalette"></div>
+      </fieldset>
+      <div class="settings-group">
+        <span class="settings-label" id="settingsLanguageLabel" data-i18n="lang_label">Язык</span>
+        <button class="settings-language" id="settingsLanguage" type="button" aria-expanded="false"
+          aria-controls="settingsLanguages" aria-labelledby="settingsLanguageLabel settingsLanguageName">
+          <span id="settingsLanguageName">Русский</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="settings-languages" id="settingsLanguages" role="group" aria-labelledby="settingsLanguageLabel" inert>
+          <div class="settings-language-list"></div>
+        </div>
+      </div>
+    </section>
   </div>
   <button class="nav-burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
 </nav>
@@ -1632,49 +1706,27 @@ html[data-color-mode="light"][data-theme="green"] { --rgb-1: 21, 108, 75; }
 </main>
 
 <footer class="foot">
-  <div class="foot-rule" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z"/></svg></div>
+  <div class="foot-rule" aria-hidden="true">
+    <svg class="ai-mark" viewBox="0 0 100 100" focusable="false">
+      <g class="ai-mark-turn">
+        <g class="ai-mark-half">
+          <path d="M46 23 C42 16 31 15 26 24 C19 24 13 30 14 39 C8 44 8 55 15 61 C14 70 21 78 30 78 C34 85 43 86 46 79 Z"/>
+          <path d="M43 34 Q38 29 33 34 L27 41 Q23 47 28 51 L36 59 Q40 63 43 60 Q40 49 43 34 Z M46 34 H43 M15 50 Q21 48 27 50 M43 60 L46 63"/>
+          <circle cx="33" cy="34" r="3.3"/><circle cx="36" cy="59" r="3.3"/>
+        </g>
+        <g class="ai-mark-half" transform="translate(100 0) scale(-1 1)">
+          <path d="M46 23 C42 16 31 15 26 24 C19 24 13 30 14 39 C8 44 8 55 15 61 C14 70 21 78 30 78 C34 85 43 86 46 79 Z"/>
+          <path d="M43 34 Q38 29 33 34 L27 41 Q23 47 28 51 L36 59 Q40 63 43 60 Q40 49 43 34 Z M46 34 H43 M15 50 Q21 48 27 50 M43 60 L46 63"/>
+          <circle cx="33" cy="34" r="3.3"/><circle cx="36" cy="59" r="3.3"/>
+        </g>
+      </g>
+    </svg>
+  </div>
   <div class="foot-inner">
     <span data-i18n="foot_note">© 2026 · Учебный проект</span>
     <span data-i18n="foot_meta">8 этапов · 12 учёных · 6 фактов · 38 источников</span>
   </div>
 </footer>
-</div>
-<div class="tools" id="tools">
-  <button class="settings-button" id="settingsBtn" type="button"
-    aria-expanded="false" aria-controls="settingsPanel" aria-label="Настройки"
-    data-i18n="settings" data-i18n-attr="aria-label" title="Настройки">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <g class="settings-gear">
-        <path d="m10 3-.6 2.5-1.5.9-2.5-.7-2 3.5 1.8 1.8v2l-1.8 1.8 2 3.5 2.5-.7 1.5.9.6 2.5h4l.6-2.5 1.5-.9 2.5.7 2-3.5-1.8-1.8v-2l1.8-1.8-2-3.5-2.5.7-1.5-.9L14 3Z"/>
-        <circle cx="12" cy="12" r="3"/>
-      </g>
-    </svg>
-  </button>
-  <section class="settings-panel" id="settingsPanel" aria-labelledby="settingsTitle" inert>
-    <h2 class="settings-title" id="settingsTitle" data-i18n="settings">Настройки</h2>
-    <fieldset class="settings-group">
-      <legend data-i18n="mode_label">Тема</legend>
-      <div class="settings-modes">
-        <label class="settings-choice"><input type="radio" name="color-mode" value="dark" checked><span data-i18n="dark_mode">Тёмная</span></label>
-        <label class="settings-choice"><input type="radio" name="color-mode" value="light"><span data-i18n="light_mode">Светлая</span></label>
-      </div>
-    </fieldset>
-    <fieldset class="settings-group">
-      <legend data-i18n="theme_label">Цвет</legend>
-      <div class="settings-palette" id="settingsPalette"></div>
-    </fieldset>
-    <div class="settings-group">
-      <span class="settings-label" id="settingsLanguageLabel" data-i18n="lang_label">Язык</span>
-      <button class="settings-language" id="settingsLanguage" type="button" aria-expanded="false"
-        aria-controls="settingsLanguages" aria-labelledby="settingsLanguageLabel settingsLanguageName">
-        <span id="settingsLanguageName">Русский</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div class="settings-languages" id="settingsLanguages" role="group" aria-labelledby="settingsLanguageLabel" inert>
-        <div class="settings-language-list"></div>
-      </div>
-    </div>
-  </section>
 </div>
 
 <button class="to-top" id="toTop" type="button" aria-label="Наверх" data-i18n="back_top" data-i18n-attr="aria-label">
@@ -4579,6 +4631,7 @@ window.I18N.zh = {
   });
   settingsBtn.addEventListener("click", function (event) {
     var opening = settingsPanel.inert;
+    if (opening) setMenu(false);
     setSettingsOpen(opening, !opening || event.detail === 0);
   });
   document.addEventListener("keydown", function (event) {
@@ -4611,6 +4664,7 @@ window.I18N.zh = {
   mobileNav.addEventListener("change", function () { setMenu(false); });
   setMenu(false);
   burger.addEventListener("click", function () {
+    if (!settingsPanel.inert) setSettingsOpen(false, false);
     setMenu(!nav.classList.contains("open"));
   });
   document.addEventListener("click", function (event) {

@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<!-- История развития искусственного интеллекта · version 40 (цветные портреты учёных) (16.12.2026) -->
-<html lang="ru" data-color-mode="dark" data-theme="purple">
+<!-- История развития искусственного интеллекта · version 41 (светлая красная тема и превью) (17.12.2026) -->
+<html lang="ru" data-color-mode="light" data-theme="red">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#151624">
+<meta name="theme-color" content="#f7f7f9">
 <script>
 try {
   var savedPalette = localStorage.getItem("site-theme");
-  if (savedPalette) document.documentElement.setAttribute("data-theme", savedPalette);
-  if (localStorage.getItem("site-color-mode") === "light") {
-    document.documentElement.setAttribute("data-color-mode", "light");
+  if (["red", "purple", "synthora", "orange", "green", "mono"].includes(savedPalette)) {
+    document.documentElement.setAttribute("data-theme", savedPalette);
   }
+  var savedMode = localStorage.getItem("site-color-mode");
+  if (savedMode === "light" || savedMode === "dark") document.documentElement.setAttribute("data-color-mode", savedMode);
 } catch (e) {}
 </script>
 <title>История развития искусственного интеллекта — интерактивный учебный сайт</title>
@@ -21,13 +22,18 @@ try {
 <meta property="og:url" content="https://seyuga.ru/">
 <meta property="og:title" content="История развития искусственного интеллекта">
 <meta property="og:description" content="Восемь этапов развития ИИ, двенадцать учёных, интересные факты и тест на знания.">
-<meta property="og:image" content="https://seyuga.ru/og.png">
+<meta property="og:image" content="https://seyuga.ru/og.png?v=41">
+<meta property="og:image:secure_url" content="https://seyuga.ru/og.png?v=41">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="История развития искусственного интеллекта: 1943–2026, восемь этапов">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="История развития искусственного интеллекта">
+<meta name="twitter:description" content="Восемь этапов развития ИИ, двенадцать учёных, интересные факты и тест на знания.">
+<meta name="twitter:image" content="https://seyuga.ru/og.png?v=41">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2367e8f9'/%3E%3Cstop offset='.55' stop-color='%2360a5fa'/%3E%3Cstop offset='1' stop-color='%23818cf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='13' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%230b1026'/%3E%3C/svg%3E">
-<style>
+<style id="siteStyles">
 /* Встроенные шрифты: Unbounded / Manrope (без интернета) */
 /* cyrillic-ext */
 @font-face {
@@ -102,6 +108,7 @@ try {
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Site styles */
 :root,
 [data-theme="synthora"] {
   color-scheme: dark;
@@ -116,7 +123,7 @@ try {
   --ink-faint: rgba(203, 224, 247, 0.82);
   --glass-bg: rgba(255, 255, 255, 0.07);
   --glass-bg-strong: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.105);
   --c1: #9ecaff;
   --c2: #7ab4ee;
   --c3: #77a9dc;
@@ -135,7 +142,7 @@ try {
   --ok: #6ee7b7;
   --btn-bg: #d6e9ff;
   --grad-main: linear-gradient(135deg, #c8e0ff 0%, #9ecaff 52%, #83b6e9 100%);
-  --tool-border: rgba(255, 255, 255, 0.24);
+  --tool-border: rgba(255, 255, 255, 0.18);
   --shadow-color: 6 7 15;
   --shadow-contact: 0.28;
   --shadow-key: 0.22;
@@ -173,7 +180,7 @@ try {
   --ink-faint: rgba(255, 205, 210, 0.72);
   --glass-bg: rgba(255, 255, 255, 0.07);
   --glass-bg-strong: rgba(255, 255, 255, 0.11);
-  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border: rgba(255, 255, 255, 0.105);
   --c1: #fb7185;
   --c2: #f43f5e;
   --c3: #e11d48;
@@ -192,7 +199,7 @@ try {
   --ok: #86efac;
   --btn-bg: #ffe4e6;
   --grad-main: linear-gradient(135deg, #ffb1bb 0%, #fb7185 52%, #fa667f 100%);
-  --tool-border: rgba(255, 255, 255, 0.26);
+  --tool-border: rgba(255, 255, 255, 0.19);
 }
 
 /* ---------- Чёрно-белая палитра ---------- */
@@ -204,7 +211,7 @@ try {
   --ink-faint: rgba(255, 255, 255, 0.72);
   --glass-bg: rgba(255, 255, 255, 0.06);
   --glass-bg-strong: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-border: rgba(255, 255, 255, 0.105);
   --c1: #e5e5e5;
   --c2: #d4d4d4;
   --c3: #a3a3a3;
@@ -223,7 +230,7 @@ try {
   --ok: #ffffff;
   --btn-bg: #f5f5f5;
   --grad-main: linear-gradient(135deg, #fff 0%, #dedede 52%, #bcbcbc 100%);
-  --tool-border: rgba(255, 255, 255, 0.3);
+  --tool-border: rgba(255, 255, 255, 0.19);
 }
 
 /* ---------- Лавандовая палитра ---------- */
@@ -238,7 +245,7 @@ try {
   --ink-faint: rgba(221, 221, 250, 0.74);
   --glass-bg: rgba(255, 255, 255, 0.065);
   --glass-bg-strong: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(235, 236, 255, 0.15);
+  --glass-border: rgba(235, 236, 255, 0.105);
   --c1: var(--lavender);
   --c2: #b6b9ff;
   --c3: #858be6;
@@ -257,7 +264,7 @@ try {
   --ok: #6ee7b7;
   --btn-bg: #dadbff;
   --grad-main: linear-gradient(135deg, #c7caff 0%, var(--lavender) 52%, #a0a5f6 100%);
-  --tool-border: rgba(235, 236, 255, 0.26);
+  --tool-border: rgba(235, 236, 255, 0.19);
 }
 
 /* ---------- Оранжевая палитра ---------- */
@@ -269,7 +276,7 @@ try {
   --ink-faint: rgba(253, 216, 170, 0.72);
   --glass-bg: rgba(255, 255, 255, 0.07);
   --glass-bg-strong: rgba(255, 255, 255, 0.11);
-  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border: rgba(255, 255, 255, 0.105);
   --c1: #fdba74;
   --c2: #fb923c;
   --c3: #f97316;
@@ -288,7 +295,7 @@ try {
   --ok: #86efac;
   --btn-bg: #ffedd5;
   --grad-main: linear-gradient(135deg, #ffdbb5 0%, #fdba74 52%, #f39862 100%);
-  --tool-border: rgba(255, 255, 255, 0.26);
+  --tool-border: rgba(255, 255, 255, 0.19);
 }
 
 /* ---------- Зелёная палитра ---------- */
@@ -300,7 +307,7 @@ try {
   --ink-faint: rgba(167, 243, 208, 0.72);
   --glass-bg: rgba(255, 255, 255, 0.07);
   --glass-bg-strong: rgba(255, 255, 255, 0.11);
-  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border: rgba(255, 255, 255, 0.105);
   --c1: #6ee7b7;
   --c2: #34d399;
   --c3: #10b981;
@@ -319,7 +326,7 @@ try {
   --ok: #bbf7d0;
   --btn-bg: #d1fae5;
   --grad-main: linear-gradient(135deg, #b2f3d8 0%, #6ee7b7 52%, #53cfa0 100%);
-  --tool-border: rgba(255, 255, 255, 0.26);
+  --tool-border: rgba(255, 255, 255, 0.19);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -415,7 +422,7 @@ section[id], header[id] { scroll-margin-top: 96px; }
   box-shadow: var(--shadow-control); }
 .btn-primary:hover { box-shadow: var(--shadow-card); }
 .btn-ghost { color: var(--ink); background: var(--glass-bg); border: 1px solid var(--glass-border); }
-.btn-ghost:hover { background: var(--glass-bg-strong); border-color: rgba(255, 255, 255, 0.3); }
+.btn-ghost:hover { background: var(--glass-bg-strong); border-color: var(--line-strong); }
 .hero-stats { display: flex; justify-content: center; gap: clamp(18px, 4vw, 54px); margin-top: 46px; flex-wrap: wrap; }
 .stat { text-align: center; }
 .stat-num { font-size: clamp(26px, 3.4vw, 40px); font-weight: 800;
@@ -436,12 +443,12 @@ section[id], header[id] { scroll-margin-top: 96px; }
 .tl-item.active .tl-node::after { animation: node-ping 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 @keyframes node-ping { 0% { transform: scale(0.55); opacity: 0.9; } 80%, 100% { transform: scale(1.55); opacity: 0; } }
 .tl-card { position: relative; padding: 20px 24px; cursor: pointer; }
-.tl-card:hover { background: var(--glass-bg-strong); border-color: rgba(255, 255, 255, 0.28); }
-.tl-item.active .tl-card { background: var(--glass-bg-strong); border-color: rgba(var(--rgb-3), 0.5); }
+.tl-card:hover { background: var(--glass-bg-strong); border-color: var(--line-strong); }
+.tl-item.active .tl-card { background: var(--glass-bg-strong); border-color: rgba(var(--rgb-3), 0.3); }
 .tl-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 9px; position: relative; padding-right: 26px; }
 .tl-name { font-size: 19px; font-weight: 700; }
 .tl-years { font-size: 13px; font-weight: 700; color: var(--c1); letter-spacing: 0; white-space: nowrap;
-  padding: 4px 14px; border-radius: 999px; background: rgba(var(--rgb-1), 0.1); border: 1px solid rgba(var(--rgb-1), 0.32); }
+  padding: 4px 14px; border-radius: 999px; background: rgba(var(--rgb-1), 0.1); border: 1px solid rgba(var(--rgb-1), 0.22); }
 .tl-tagline { color: var(--ink-soft); font-size: 14.5px; margin-top: 10px; text-align: center; }
 .tl-toggle { position: absolute; right: 0; top: 2px; color: var(--ink-faint); font-size: 13px; transition: transform 0.45s cubic-bezier(0.25, 1, 0.3, 1), color 0.3s ease; }
 .tl-toggle svg { width: 15px; height: 15px; display: block; }
@@ -455,7 +462,7 @@ section[id], header[id] { scroll-margin-top: 96px; }
 .tl-events .yr { flex: 0 0 58px; font-weight: 700; color: var(--c4); font-size: 13.5px; padding-top: 1px; }
 .tl-meaning { margin-top: 16px; font-size: 14.5px; color: var(--ink); text-align: center;
   background: linear-gradient(135deg, rgba(var(--rgb-1), 0.12), rgba(var(--rgb-3), 0.1));
-  border: 1px solid rgba(var(--rgb-1), 0.3); border-radius: var(--radius-md); padding: 14px 18px; }
+  border: 1px solid rgba(var(--rgb-1), 0.2); border-radius: var(--radius-md); padding: 14px 18px; }
 .tl-meaning b { color: var(--c1); display: block; font-size: var(--type-small); margin-bottom: 5px; }
 
 /* ---------- Учёные ---------- */
@@ -470,7 +477,7 @@ section[id], header[id] { scroll-margin-top: 96px; }
   position: relative; display: grid; place-items: center;
   width: 124px; height: 124px; margin: 0 auto 16px;
   overflow: hidden; border-radius: 24px;
-  border: 1px solid rgba(125, 129, 137, .45);
+  border: 1px solid rgba(125, 129, 137, .28);
   background: linear-gradient(155deg, #edeeef, #959aa2);
   color: #24262b; font-size: 26px; font-weight: 800;
 }
@@ -486,7 +493,7 @@ section[id], header[id] { scroll-margin-top: 96px; }
 .sci-years { font-size: var(--type-control); color: var(--ink-soft); margin-top: 3px; }
 .sci-medium { color: var(--ink-soft); font-size: var(--type-small); margin-top: 3px; }
 .sci-field { display: inline-block; font-size: var(--type-small); color: var(--c1); margin-top: 10px;
-  padding: 4px 12px; border-radius: 999px; background: rgba(var(--rgb-1), 0.09); border: 1px solid rgba(var(--rgb-1), 0.25); }
+  padding: 4px 12px; border-radius: 999px; background: rgba(var(--rgb-1), 0.09); border: 1px solid rgba(var(--rgb-1), 0.18); }
 .sci-desc { font-size: 1rem; line-height: 1.65; color: var(--ink-soft); margin-top: 12px; }
 .scientist.hidden { display: none; }
 
@@ -505,7 +512,7 @@ section[id], header[id] { scroll-margin-top: 96px; }
 .quiz { max-width: 760px; margin: 0 auto; padding: clamp(24px, 4vw, 44px); }
 .quiz-head { display: flex; justify-content: center; align-items: center; margin-bottom: 16px; }
 .quiz-step { font-size: var(--type-small); font-weight: 650; color: var(--ink-soft);
-  padding: 7px 20px; border-radius: 999px; background: rgba(var(--rgb-1), 0.14); border: 1px solid rgba(var(--rgb-1), 0.45); }
+  padding: 7px 20px; border-radius: 999px; background: rgba(var(--rgb-1), 0.14); border: 1px solid rgba(var(--rgb-1), 0.24); }
 .quiz-bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; margin-bottom: 28px; }
 .quiz-bar-fill { height: 100%; width: 0; border-radius: 999px; background: var(--grad-main); transition: width 0.5s ease; }
 .quiz-question { font-size: clamp(19px, 2.6vw, 24px); font-weight: 700; line-height: 1.35; margin-bottom: 22px; }
@@ -514,7 +521,7 @@ section[id], header[id] { scroll-margin-top: 96px; }
 .option { position: relative; isolation: isolate; text-align: left; padding: 15px 48px 15px 18px; border-radius: var(--radius-md); font-size: 1rem; cursor: pointer;
   min-width: 0; color: var(--ink); background: var(--glass-bg); border: 1px solid var(--glass-border);
   transition: all 0.25s ease; display: flex; align-items: center; gap: 12px; }
-.option:hover:not(:disabled) { background: var(--glass-bg-strong); border-color: rgba(var(--rgb-3), 0.6); }
+.option:hover:not(:disabled) { background: var(--glass-bg-strong); border-color: rgba(var(--rgb-3), 0.3); }
 .option .letter { flex: 0 0 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   font-size: var(--type-small); font-weight: 700; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--glass-border); }
 /* правильный/неправильный ответ — всегда зелёный и красный, независимо от темы */
@@ -545,10 +552,14 @@ section[id], header[id] { scroll-margin-top: 96px; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .quiz-result { text-align: center; display: none; }
 .quiz-result.show { display: block; animation: fade-up 0.5s ease; }
-.result-ring { width: 150px; height: 150px; margin: 0 auto 20px; border-radius: 50%; display: flex; align-items: center;
-  justify-content: center; font-size: 2.5rem; font-weight: 800; font-variant-numeric: tabular-nums; position: relative;
-  background: conic-gradient(var(--c1) var(--pct, 0%), rgba(255, 255, 255, 0.08) 0); }
-.result-ring::before { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--ring-hole); }
+.result-ring { width: 150px; height: 150px; margin: 0 auto 20px; display: flex; align-items: center;
+  justify-content: center; font-size: 2.5rem; font-weight: 800; font-variant-numeric: tabular-nums; position: relative; }
+.result-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.result-ring circle { fill: none; stroke-width: 10; }
+.result-track { stroke: var(--glass-bg-strong); }
+.result-progress { stroke: var(--c1); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
+  transform: rotate(-90deg); transform-origin: 75px 75px; }
+.result-ring[data-empty="true"] .result-progress { visibility: hidden; }
 .result-ring span { position: relative; background: var(--grad-main); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .result-title { font-size: 24px; font-weight: 800; margin-bottom: 10px; }
 #quizRestart { margin-top: 20px; }
@@ -622,7 +633,7 @@ section[id], header[id] { scroll-margin-top: 96px; }
   border-radius: var(--radius-lg); color: var(--ink); font-size: 1rem;
   font-weight: 650; cursor: pointer; text-align: left; box-shadow: var(--shadow-card);
   transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.25s ease; }
-.src-toggle:hover { background: var(--glass-bg-strong); border-color: rgba(255, 255, 255, 0.28); }
+.src-toggle:hover { background: var(--glass-bg-strong); border-color: var(--line-strong); }
 .src-label { flex: 0 0 auto; }
 .src-chev { display: flex; margin-left: auto; color: var(--c1); transition: transform 0.45s cubic-bezier(0.45, 0, 0.25, 1); }
 .src-chev svg { width: 18px; height: 18px; display: block; }
@@ -663,7 +674,7 @@ section[id], header[id] { scroll-margin-top: 96px; }
   transform-box: view-box; transform-origin: 50% 50%; transform: rotate(0deg);
   transition: transform 0.84s cubic-bezier(0.27, 0.75, 0.3, 1);
 }
-.settings-button[aria-expanded="true"] .settings-gear { transform: rotate(195deg); }
+.settings-button[aria-expanded="true"] .settings-gear { transform: rotate(360deg); }
 .settings-panel {
   position: absolute; right: 0; bottom: calc(100% + var(--settings-gap));
   width: min(380px, calc(100vw - 2 * var(--settings-offset)));
@@ -680,7 +691,6 @@ section[id], header[id] { scroll-margin-top: 96px; }
 }
 .settings-panel.open {
   opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s;
-  view-transition-name: site-settings;
 }
 .settings-title { font-size: 1.125rem; font-weight: 750; line-height: 1.3; text-align: center; }
 .settings-group { margin: 13px 0 0; padding: 0; border: 0; min-width: 0; }
@@ -698,7 +708,7 @@ section[id], header[id] { scroll-margin-top: 96px; }
   background: var(--panel-solid); box-shadow: var(--shadow-control);
   transition: transform 0.28s var(--settings-motion);
 }
-html[data-color-mode="light"] .settings-modes::before { transform: translateX(calc(100% + 3px)); }
+.settings-modes:has(input[value="light"]:checked)::before { transform: translateX(calc(100% + 3px)); }
 .settings-choice { position: relative; display: grid; place-items: center; min-width: 0; cursor: pointer; }
 .settings-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .settings-choice > span { pointer-events: none; }
@@ -877,7 +887,7 @@ html[data-color-mode="light"] .settings-modes::before { transform: translateX(ca
               border-color 0.3s ease; }
 .to-top.show { opacity: 1; visibility: visible; transform: none; }
 .to-top.show:hover { opacity: 1; visibility: visible; transform: none; }
-.to-top:hover { border-color: rgba(255, 255, 255, 0.36); }
+.to-top:hover { border-color: var(--line-strong); }
 .to-top .arrow { width: 20px; height: 20px; }
 .to-top .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg);
   pointer-events: none; }
@@ -892,32 +902,37 @@ html[data-color-mode="light"] .settings-modes::before { transform: translateX(ca
   .nav-brand .star { animation: none; }
 }
 
-/* Раскрытие обновлённой страницы из центра текущего экрана. */
-html:active-view-transition .settings-language { transition-property: border-color; }
-::view-transition { pointer-events: none; }
-::view-transition-group(root) { animation: none; }
-::view-transition-group(site-settings) { animation: none; z-index: 3; }
-::view-transition-old(site-settings) { display: none; }
-::view-transition-new(site-settings) { animation: none; mix-blend-mode: normal; }
-::view-transition-image-pair(root) { isolation: isolate; }
-::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
-::view-transition-old(root) { animation: none; z-index: 1; }
-::view-transition-new(root) {
-  z-index: 2;
-  mask-image: radial-gradient(circle closest-side, #000 max(0px, calc(100% - 40px)), transparent 100%);
+/* Переход темы сохраняет положение прокрутки и оставляет настройки доступными. */
+.appearance-preview {
+  position: fixed; inset: 0; z-index: 110; pointer-events: none;
+  --appearance-radius: 0px; --appearance-feather: 40px;
+  mask-image: radial-gradient(circle at center, #000 max(0px, calc(var(--appearance-radius) - var(--appearance-feather))), transparent var(--appearance-radius));
   mask-repeat: no-repeat;
-  animation: appearance-reveal 500ms cubic-bezier(0.36, 0.1, 0.24, 1) both;
 }
-.site-content::view-transition-new(root) { animation-duration: 700ms; }
-@keyframes appearance-reveal {
-  from { mask-size: 0px 0px; mask-position: center var(--appearance-center); opacity: 0; }
-  18% { opacity: 1; }
-  to {
-    mask-size: var(--appearance-diameter) var(--appearance-diameter);
-    mask-position: center calc(var(--appearance-center) - var(--appearance-diameter) / 2);
-    opacity: 1;
-  }
+.appearance-preview[data-mode="light"] { --appearance-feather: 60px; }
+.appearance-preview-root { position: absolute; inset: 0; overflow: hidden; }
+.appearance-preview-root > .site-content { position: relative; top: var(--preview-top, 0px); }
+.appearance-wave-edge { position: absolute; inset: 0; pointer-events: none; }
+.appearance-preview-root[data-color-mode="light"] .appearance-wave-edge {
+  background: radial-gradient(circle at center, transparent calc(var(--appearance-radius) - 74px),
+    rgba(var(--rgb-1), 0.09) calc(var(--appearance-radius) - 42px),
+    transparent calc(var(--appearance-radius) - 8px));
 }
+.appearance-commit .site-content *, .appearance-commit .site-content *::before,
+.appearance-commit .site-content *::after { transition: none !important; }
+.appearance-commit .nav, .appearance-commit .nav * { transition: none !important; }
+.appearance-commit .nav .settings-gear { transition: transform 0.84s cubic-bezier(0.27, 0.75, 0.3, 1) !important; }
+.appearance-commit .nav .settings-panel {
+  transition: opacity 0.18s ease, transform 0.18s var(--settings-motion), visibility 0s linear 0.18s !important;
+}
+.appearance-commit .nav .settings-panel.open { transition-delay: 0s !important; }
+.nav { transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease; }
+.nav-brand, .nav .ai-mark { transition: color 0.35s ease; }
+.nav .settings-panel {
+  transition: opacity 0.18s ease, transform 0.18s var(--settings-motion), visibility 0s linear 0.18s,
+              background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.nav .settings-panel.open { transition-delay: 0s; }
 
 /* ============================================================
    Редизайн 05.11.2026 — порт визуальной системы «Signal / Archive»
@@ -926,8 +941,8 @@ html:active-view-transition .settings-language { transition-property: border-col
    ============================================================ */
 
 :root {
-  --line: rgba(255, 255, 255, 0.12);
-  --line-strong: rgba(255, 255, 255, 0.24);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.17);
 }
 
 /* ---------- ЗВЕЗДА вместо «живой точки» + КОМПАКТНАЯ НАВИГАЦИЯ (v21) ---------- */
@@ -940,7 +955,7 @@ html:active-view-transition .settings-language { transition-property: border-col
 .nav-brand .ai-mark { width: 24px; height: 24px; flex: 0 0 auto; }
 .ai-mark-turn {
   transform-box: view-box; transform-origin: center;
-  animation: mark-turn 9s linear infinite;
+  animation: mark-turn 12s linear infinite;
 }
 @keyframes mark-turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .ai-mark-half {
@@ -1026,7 +1041,7 @@ html:active-view-transition .settings-language { transition-property: border-col
   opacity: 0.055; pointer-events: none;
 }
 .tl-card:hover { background: rgba(255, 255, 255, 0.075); border-color: var(--line-strong); transform: translateY(-3px); }
-.tl-item.active .tl-card { background: rgba(255, 255, 255, 0.085); border-color: rgba(var(--rgb-1), 0.46); }
+.tl-item.active .tl-card { background: rgba(255, 255, 255, 0.085); border-color: rgba(var(--rgb-1), 0.3); }
 .tl-head { display: flex; flex-direction: column; align-items: flex-start; text-align: left;
   gap: 0; padding-right: 62px; }
 .tl-years {
@@ -1057,7 +1072,7 @@ html:active-view-transition .settings-language { transition-property: border-col
   position: relative; margin-top: 18px; padding: 16px 20px 16px 22px;
   text-align: left; font-size: 1rem; line-height: 1.65;
   background: linear-gradient(115deg, rgba(var(--rgb-1), 0.11), rgba(var(--rgb-3), 0.05) 58%, rgba(255, 255, 255, 0.015));
-  border: 1px solid rgba(var(--rgb-1), 0.3); border-left: 3px solid var(--c1);
+  border: 1px solid rgba(var(--rgb-1), 0.2); border-left: 3px solid var(--c1);
   border-radius: 6px 16px 16px 6px;
 }
 .tl-meaning::before {
@@ -1068,7 +1083,7 @@ html:active-view-transition .settings-language { transition-property: border-col
 .tl-meaning b { display: flex; width: fit-content; align-items: center;
   font-size: 0.875rem; font-weight: 650; letter-spacing: normal; text-transform: none;
   color: var(--c1); background: rgba(var(--rgb-1), 0.1);
-  border: 1px solid rgba(var(--rgb-1), 0.32); border-radius: 999px;
+  border: 1px solid rgba(var(--rgb-1), 0.2); border-radius: 999px;
   padding: 3px 9px; margin-bottom: 9px; }
 
 /* ---------- ФАКТЫ (v20): единый фон страницы, без тёмной полосы ---------- */
@@ -1228,7 +1243,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:2px solid v
 .src-list li::before { top:20px;font-size:var(--type-small); }
 .src-list a { display:inline-block;margin-top:8px;font-size:var(--type-control);font-weight:700;
   color:var(--c1);text-decoration:none;
-  border-bottom:1px solid rgba(var(--rgb-1),.45);padding-bottom:1px; }
+  border-bottom:1px solid rgba(var(--rgb-1),.25);padding-bottom:1px; }
 .src-list a::after { content:" \2197";font-size:11px; }
 .src-list a:hover,.src-list a:focus-visible { border-bottom-color:var(--c1);text-decoration:none; }
 .photo-credits { padding:24px 4px; }
@@ -1250,11 +1265,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:2px solid v
 .nav {
   width: calc(100% - 48px); max-width: 1180px;
   padding: 7px 10px 7px 20px; gap: 12px;
-  background: var(--panel-soft);
-  border: 1px solid rgba(var(--rgb-1), 0.34);
+  background: var(--panel-solid);
+  background: color-mix(in srgb, var(--panel-solid) 76%, var(--bg-0));
+  border: 1px solid rgba(var(--rgb-1), 0.22);
   border-radius: 999px;
   box-shadow: var(--shadow-panel);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 .nav-brand::before, .nav-links::before { display: none; }
 .nav-brand { padding: 8px 4px; }
@@ -1270,19 +1286,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:2px solid v
 
 /* ---------- v27: финальная строка страницы ---------- */
 .foot { position: relative; max-width: 1180px; margin: 0 auto; padding: 0 24px 46px; isolation: isolate; }
-.foot-rule { position: relative; height: 20px; }
-.foot-rule::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
-  background: linear-gradient(90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.10) 16%,
-    rgba(255, 255, 255, 0.28) 50%,
-    rgba(255, 255, 255, 0.10) 84%,
-    rgba(255, 255, 255, 0) 100%);
-}
-.foot-rule svg {
-  position: absolute; left: 50%; top: 50%; width: 30px; height: 30px;
-  transform: translate(-50%, -50%); opacity: 0.85;
+.foot-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 14%, var(--line) 86%, transparent);
 }
 .foot-inner {
   display: flex; justify-content: space-between; align-items: baseline; gap: 10px 24px; flex-wrap: wrap;
@@ -1291,13 +1297,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:2px solid v
 }
 @media (max-width: 760px) {
   .foot { padding: 0 18px 38px; }
-  .foot-rule { height: 16px; }
   .foot-inner { gap: 6px; }
 }
 @media print {
   .foot::after { display: none !important; }
-  .foot-rule::before { background: #c8c8c8 !important; }
-  .foot-rule svg { fill: #111 !important; filter: none !important; }
+  .foot-rule { background: #c8c8c8 !important; }
 }
 
 /* номер этапа на узких экранах: маленькая цифра в углу карточки */
@@ -1323,16 +1327,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible { outline:2px solid v
 /* Режим освещения отделён от палитры акцентов. */
 html[data-color-mode="light"] {
   color-scheme: light;
-  --bg-0: #f6f7f9;
-  --page-wash: 0.065;
-  --page-edge: 0.035;
-  --page-lines: 0.08;
+  --bg-0: #f7f7f9;
+  --page-wash: 0.045;
+  --page-edge: 0.02;
+  --page-lines: 0.06;
   --bg-1: #fff;
   --ink: #1b2431;
   --ink-soft: #3d4654;
   --ink-faint: #566170;
-  --line: #d1d6df;
-  --line-strong: #a6afbe;
+  --line: #dce0e7;
+  --line-strong: #bac3cf;
   --glass-bg: #fff;
   --glass-bg-strong: #edf0f5;
   --glass-border: var(--line);
@@ -1366,8 +1370,8 @@ html[data-color-mode="light"][data-theme="mono"] {
   --ink: #202020;
   --ink-soft: #424242;
   --ink-faint: #5e5e5e;
-  --line: #d8d8d8;
-  --line-strong: #a7a7a7;
+  --line: #e0e0e0;
+  --line-strong: #c4c4c4;
   --glass-bg-strong: #eee;
   --shadow-color: 29 29 29;
   --rgb-1: 53, 53, 53;
@@ -1391,8 +1395,20 @@ html[data-color-mode="light"][data-theme="green"] { --rgb-1: 21, 108, 75; }
 [data-color-mode="light"] .option:not(.correct, .wrong) .letter { background: var(--glass-bg-strong); }
 [data-color-mode="light"] .option.correct { border-color: #24864b; }
 [data-color-mode="light"] .option.wrong { border-color: #b74646; }
-[data-color-mode="light"] .result-ring { background: conic-gradient(var(--c1) var(--pct, 0%), var(--glass-bg-strong) 0); }
-[data-color-mode="light"] .foot-rule::before { background: var(--line); }
+/* В светлой теме тень движется вместе с наклонённой карточкой. */
+[data-color-mode="light"] .card-elevation,
+[data-color-mode="light"] .card-elevation:hover { box-shadow: none; }
+[data-color-mode="light"] .card-elevation > .glass {
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.25s ease, border-color 0.25s ease,
+              box-shadow 0.25s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-color-mode="light"] .card-elevation > .glass.tilting {
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-color-mode="light"] .card-elevation:hover > .glass { box-shadow: var(--shadow-panel); }
+}
 
 .tl-sources { display: inline-block; margin-top: 12px; color: var(--c1); font-size: var(--type-small); }
 
@@ -1408,7 +1424,21 @@ html[data-color-mode="light"][data-theme="green"] { --rgb-1: 21, 108, 75; }
 
 /* Настройки в общей навигационной панели. */
 .nav .tools { position: relative; right: auto; bottom: auto; z-index: 4; flex: none; margin-left: 8px; }
-.nav .settings-button { background: transparent; box-shadow: none; border-color: transparent; }
+.nav .settings-button {
+  color: var(--ink-soft); background: transparent; box-shadow: none; border-color: transparent;
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+.nav .settings-button:hover, .nav .settings-button[aria-expanded="true"] {
+  color: var(--ink); background: var(--glass-bg-strong); border-color: transparent;
+}
+[data-color-mode="light"] .nav .settings-button[aria-expanded="true"] {
+  color: color-mix(in srgb, var(--ink-soft) 80%, var(--panel-solid));
+}
+.nav .settings-button[data-preview-hover], .nav-links a[data-preview-hover],
+.settings-language[data-preview-hover] { color: var(--ink); background: var(--glass-bg-strong); }
+.nav [data-preview-focus] { outline: 2px solid var(--c1); outline-offset: 3px; }
+.nav .settings-choice input[data-preview-focus] { outline: none; }
+.nav .settings-choice input[data-preview-focus] + span { outline: 2px solid var(--c1); outline-offset: 2px; }
 .nav .settings-panel {
   top: calc(100% + var(--settings-gap)); bottom: auto; right: 0;
   max-height: min(620px, calc(100dvh - 100px));
@@ -1607,7 +1637,13 @@ html[data-color-mode="light"][data-theme="green"] { --rgb-1: 21, 108, 75; }
       <button class="btn btn-primary quiz-next" id="quizNext">Следующий вопрос →</button>
     </div>
     <div class="quiz-result" id="quizResult" aria-live="polite">
-      <div class="result-ring" id="resultRing"><span id="resultScore">0/5</span></div>
+      <div class="result-ring" id="resultRing">
+        <svg viewBox="0 0 150 150" aria-hidden="true" focusable="false">
+          <circle class="result-track" cx="75" cy="75" r="65"/>
+          <circle class="result-progress" cx="75" cy="75" r="65" pathLength="100"/>
+        </svg>
+        <span id="resultScore">0/5</span>
+      </div>
       <div class="result-title" id="resultTitle" role="heading" aria-level="3" tabindex="-1"></div>
       <p class="result-text" id="resultText"></p>
       <p class="result-best" id="resultBest"></p>
@@ -1706,22 +1742,7 @@ html[data-color-mode="light"][data-theme="green"] { --rgb-1: 21, 108, 75; }
 </main>
 
 <footer class="foot">
-  <div class="foot-rule" aria-hidden="true">
-    <svg class="ai-mark" viewBox="0 0 100 100" focusable="false">
-      <g class="ai-mark-turn">
-        <g class="ai-mark-half">
-          <path d="M46 23 C42 16 31 15 26 24 C19 24 13 30 14 39 C8 44 8 55 15 61 C14 70 21 78 30 78 C34 85 43 86 46 79 Z"/>
-          <path d="M43 34 Q38 29 33 34 L27 41 Q23 47 28 51 L36 59 Q40 63 43 60 Q40 49 43 34 Z M46 34 H43 M15 50 Q21 48 27 50 M43 60 L46 63"/>
-          <circle cx="33" cy="34" r="3.3"/><circle cx="36" cy="59" r="3.3"/>
-        </g>
-        <g class="ai-mark-half" transform="translate(100 0) scale(-1 1)">
-          <path d="M46 23 C42 16 31 15 26 24 C19 24 13 30 14 39 C8 44 8 55 15 61 C14 70 21 78 30 78 C34 85 43 86 46 79 Z"/>
-          <path d="M43 34 Q38 29 33 34 L27 41 Q23 47 28 51 L36 59 Q40 63 43 60 Q40 49 43 34 Z M46 34 H43 M15 50 Q21 48 27 50 M43 60 L46 63"/>
-          <circle cx="33" cy="34" r="3.3"/><circle cx="36" cy="59" r="3.3"/>
-        </g>
-      </g>
-    </svg>
-  </div>
+  <div class="foot-rule" aria-hidden="true"></div>
   <div class="foot-inner">
     <span data-i18n="foot_note">© 2026 · Учебный проект</span>
     <span data-i18n="foot_meta">8 этапов · 12 учёных · 6 фактов · 38 источников</span>
@@ -3838,8 +3859,8 @@ window.I18N.zh = {
     { id: "zh", name: "简体中文" }
   ];
   var THEMES = [
-    { id: "purple", key: "theme_purple", sw: "sw-purple" },
     { id: "red", key: "theme_red", sw: "sw-red" },
+    { id: "purple", key: "theme_purple", sw: "sw-purple" },
     { id: "synthora", key: "theme_synthora", sw: "sw-synthora" },
     { id: "orange", key: "theme_orange", sw: "sw-orange" },
     { id: "green", key: "theme_green", sw: "sw-green" },
@@ -3893,7 +3914,7 @@ window.I18N.zh = {
   }
 
   var lang = "ru";
-  var theme = "purple";
+  var theme = document.documentElement.dataset.theme;
   var colorMode = document.documentElement.dataset.colorMode;
   var firstTimelineRender = true;
 
@@ -4208,6 +4229,8 @@ window.I18N.zh = {
   var quizPlay = document.getElementById("quizPlay");
   var quizResult = document.getElementById("quizResult");
   var resultRing = document.getElementById("resultRing");
+  var resultProgress = resultRing.querySelector(".result-progress");
+  var resultAnimation = null;
   var resultScore = document.getElementById("resultScore");
   var resultTitle = document.getElementById("resultTitle");
   var resultText = document.getElementById("resultText");
@@ -4321,7 +4344,7 @@ window.I18N.zh = {
     if (focusNext !== false) quizNext.focus({preventScroll:true});
   }
 
-  function fillResult() {
+  function fillResult(animateRing) {
     var d = D();
     if (resultBest) {
       if (bestScore > 0) {
@@ -4333,7 +4356,20 @@ window.I18N.zh = {
       }
     }
     var pct = Math.round(score / QUIZ_SIZE * 100);
-    resultRing.style.setProperty("--pct", pct + "%");
+    resultRing.dataset.empty = String(pct === 0);
+    var offset = String(100 - pct);
+    if (animateRing) {
+      if (resultAnimation) resultAnimation.cancel();
+      resultProgress.style.strokeDashoffset = offset;
+      if (pct && !reduceMotion && resultProgress.animate) {
+        resultAnimation = resultProgress.animate(
+          [{ strokeDashoffset: "100" }, { strokeDashoffset: offset }],
+          { duration: 1050, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+      }
+    } else {
+      resultProgress.style.strokeDashoffset = offset;
+    }
     resultScore.textContent = score + "/" + QUIZ_SIZE;
     if (score === QUIZ_SIZE) {
       resultTitle.textContent = d.ui.res_perfect_t;
@@ -4356,7 +4392,7 @@ window.I18N.zh = {
     }
     quizPlay.style.display = "none";
     quizResult.classList.add("show");
-    fillResult();
+    fillResult(true);
     resultTitle.focus({preventScroll:true});
     celebrate(score);
   }
@@ -4388,6 +4424,9 @@ window.I18N.zh = {
   });
 
   quizRestart.addEventListener("click", function () {
+    if (resultAnimation) { resultAnimation.cancel(); resultAnimation = null; }
+    resultProgress.style.strokeDashoffset = "100";
+    resultRing.dataset.empty = "true";
     buildRound();
     quizResult.classList.remove("show");
     quizPlay.style.display = "block";
@@ -4419,50 +4458,195 @@ window.I18N.zh = {
     }
   }
 
-  function applyAppearance() {
+  function applyAppearance(appearance) {
     var root = document.documentElement;
-    root.dataset.theme = theme;
-    root.dataset.colorMode = colorMode;
+    appearance = appearance || { theme: theme, mode: colorMode };
+    root.dataset.theme = appearance.theme;
+    root.dataset.colorMode = appearance.mode;
     syncThemeColor();
   }
 
-  function applyViewChange() {
-    applyAppearance();
-    if (lang !== requestedLanguage) applyLang(requestedLanguage);
+  var siteContent = document.getElementById("siteContent");
+  var appearanceQueue = [];
+  var activeAppearance = null;
+  var previewHost, previewRoot;
+  var navigationCopy, navigationPairs, navigationObserver, navigationMotion;
+  var navigationHover = [], navigationFocus = null;
+
+  function copyNavigation() {
+    navigationCopy = nav.cloneNode(true);
+    navigationPairs = new WeakMap();
+    var originals = [nav].concat(Array.from(nav.querySelectorAll("*")));
+    var copies = [navigationCopy].concat(Array.from(navigationCopy.querySelectorAll("*")));
+    originals.forEach(function (element, index) { navigationPairs.set(element, copies[index]); });
+    navigationMotion = [
+      [".settings-gear", ["transform"]], [".ai-mark-turn", ["transform"]],
+      [".settings-panel", ["opacity", "transform", "visibility"]],
+      [".nav-links", ["opacity", "transform", "visibility"]],
+      [".settings-languages", ["opacity", "grid-template-rows"]]
+    ].map(function (item) {
+      var source = nav.querySelector(item[0]);
+      return source && { source: source, copy: navigationPairs.get(source), properties: item[1] };
+    }).filter(Boolean);
+    navigationHover = [];
+    navigationFocus = null;
+    return navigationCopy;
   }
 
-  var siteContent = document.getElementById("siteContent");
-  var canRevealContent = typeof siteContent.startViewTransition === "function";
-  var viewChange = null;
-  function revealViewChange() {
-    var scope = canRevealContent ? siteContent : document;
-    if (reduceMotion || typeof scope.startViewTransition !== "function") {
-      applyViewChange();
+  function updateNavigationCopy(records) {
+    if (!navigationCopy) return;
+    if (records.some(function (record) { return record.type !== "attributes" || !navigationPairs.has(record.target); })) {
+      navigationCopy.replaceWith(copyNavigation());
       return;
     }
-    if (viewChange) {
-      // The incoming image is live. Later choices update the same wave.
-      if (viewChange.applied) applyViewChange();
-      return;
-    }
-
-    var root = document.documentElement;
-    var diameter = Math.ceil(Math.hypot(root.clientWidth, root.clientHeight)) + 84;
-    var center = root.clientHeight / 2;
-    if (canRevealContent) center -= siteContent.getBoundingClientRect().top;
-    root.style.setProperty("--appearance-diameter", diameter + "px");
-    root.style.setProperty("--appearance-center", center + "px");
-    var change = { applied: false };
-    viewChange = change;
-    var transition = scope.startViewTransition(function () {
-      applyViewChange();
-      change.applied = true;
+    records.forEach(function (record) {
+      var copy = navigationPairs.get(record.target);
+      var value = record.target.getAttribute(record.attributeName);
+      if (value === null) copy.removeAttribute(record.attributeName);
+      else copy.setAttribute(record.attributeName, value);
     });
-    transition.ready.catch(function () {});
-    function clearTransition() {
-      if (viewChange === change) viewChange = null;
+  }
+
+  function syncNavigationPreview() {
+    if (!navigationCopy) return;
+    var motion = navigationMotion.map(function (item) {
+      var style = getComputedStyle(item.source);
+      return item.properties.map(function (property) { return style.getPropertyValue(property); });
+    });
+    navigationMotion.forEach(function (item, index) {
+      item.properties.forEach(function (property, n) { item.copy.style.setProperty(property, motion[index][n]); });
+    });
+    nav.querySelectorAll("input").forEach(function (input) {
+      var copy = navigationPairs.get(input);
+      if (copy) copy.checked = input.checked;
+    });
+    var hover = Array.from(nav.querySelectorAll("a:hover, button:hover, .settings-choice:hover"))
+      .map(function (element) { return navigationPairs.get(element); }).filter(Boolean);
+    navigationHover.forEach(function (element) { if (hover.indexOf(element) < 0) element.removeAttribute("data-preview-hover"); });
+    hover.forEach(function (element) { element.setAttribute("data-preview-hover", ""); });
+    navigationHover = hover;
+    var focus = nav.contains(document.activeElement) && document.activeElement.matches(":focus-visible")
+      ? navigationPairs.get(document.activeElement) : null;
+    if (navigationFocus && navigationFocus !== focus) navigationFocus.removeAttribute("data-preview-focus");
+    if (focus) focus.setAttribute("data-preview-focus", "");
+    navigationFocus = focus;
+  }
+
+  // Изолированный слой позволяет рисовать волну поверх текущего положения страницы.
+  // Настоящие кнопки остаются доступными во время перехода.
+  function prepareAppearancePreview(appearance) {
+    if (!previewHost) {
+      var styles = document.getElementById("siteStyles").textContent.split("/* Site styles */")[1];
+      if (!styles || !Element.prototype.attachShadow || !window.CSS ||
+          !CSS.supports("mask-image", "radial-gradient(circle, black, transparent)")) return false;
+      previewHost = document.createElement("div");
+      previewHost.className = "appearance-preview";
+      previewHost.setAttribute("aria-hidden", "true");
+      previewHost.inert = true;
+      var shadow = previewHost.attachShadow({ mode: "open" });
+      var sheet = document.createElement("style");
+      sheet.textContent = styles.replace(/:root\b/g, ".appearance-preview-root")
+        .replace(/\bhtml\b/g, ".appearance-preview-root")
+        .replace(/\bbody\b/g, ".appearance-preview-root") +
+        "\n.appearance-preview-root *, .appearance-preview-root *::before, " +
+        ".appearance-preview-root *::after { animation: none !important; transition: none !important; }";
+      previewRoot = document.createElement("div");
+      previewRoot.className = "appearance-preview-root";
+      shadow.append(sheet, previewRoot);
     }
-    transition.finished.then(clearTransition, clearTransition);
+    previewHost.dataset.mode = appearance.mode;
+    previewHost.style.setProperty("--appearance-radius", "0px");
+    previewRoot.dataset.theme = appearance.theme;
+    previewRoot.dataset.colorMode = appearance.mode;
+    previewRoot.lang = document.documentElement.lang;
+    refreshAppearancePreview();
+    document.body.appendChild(previewHost);
+    navigationObserver = new MutationObserver(updateNavigationCopy);
+    navigationObserver.observe(nav, { subtree: true, childList: true, characterData: true, attributes: true,
+      attributeFilter: ["class", "style", "inert", "aria-expanded", "aria-pressed", "aria-label", "title", "lang"] });
+    syncNavigationPreview();
+    positionAppearancePreview();
+    return true;
+  }
+
+  function refreshAppearancePreview() {
+    if (!previewRoot) return;
+    previewRoot.lang = document.documentElement.lang;
+    var copy = siteContent.cloneNode(true);
+    copy.querySelectorAll("img[loading='lazy']").forEach(function (image) { image.loading = "eager"; });
+    copy.querySelectorAll(".reveal").forEach(function (element) { element.classList.add("visible"); });
+    var edge = document.createElement("div");
+    edge.className = "appearance-wave-edge";
+    previewRoot.replaceChildren(copyNavigation(), copy, edge);
+  }
+
+  function positionAppearancePreview() {
+    if (previewHost && previewHost.isConnected) {
+      previewHost.style.setProperty("--preview-top", siteContent.getBoundingClientRect().top + "px");
+    }
+  }
+
+  function runAppearanceQueue() {
+    if (activeAppearance || !appearanceQueue.length) return;
+    var next = appearanceQueue.shift();
+    activeAppearance = next;
+    if (reduceMotion || document.hidden || !prepareAppearancePreview(next)) {
+      applyAppearance(next);
+      activeAppearance = null;
+      runAppearanceQueue();
+      return;
+    }
+    var root = document.documentElement;
+    var radius = Math.hypot(root.clientWidth, root.clientHeight) / 2 + 76;
+    var progress = 0;
+    var previousFrame = null;
+    var frame = 0;
+    function complete() {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", positionAppearancePreview);
+      window.removeEventListener("resize", complete);
+      document.removeEventListener("visibilitychange", onVisibility);
+      root.classList.add("appearance-commit");
+      applyAppearance(next);
+      // Зафиксировать новые стили до снятия временного слоя.
+      void siteContent.offsetWidth;
+      void nav.offsetWidth;
+      function cleanup() {
+        if (navigationObserver) navigationObserver.disconnect();
+        previewHost.remove();
+        root.classList.remove("appearance-commit");
+        activeAppearance = null;
+        runAppearanceQueue();
+      }
+      if (document.hidden) cleanup();
+      else requestAnimationFrame(cleanup);
+    }
+    function onVisibility() { if (document.hidden) complete(); }
+    function tick(now) {
+      if (reduceMotion) { complete(); return; }
+      syncNavigationPreview();
+      if (previousFrame === null) previousFrame = now;
+      var duration = appearanceQueue.length ? 280 : 420;
+      progress = Math.min(1, progress + (now - previousFrame) / duration);
+      previousFrame = now;
+      var eased = progress * progress * (3 - 2 * progress);
+      previewHost.style.setProperty("--appearance-radius", (radius * eased) + "px");
+      if (progress < 1) frame = requestAnimationFrame(tick);
+      else complete();
+    }
+    window.addEventListener("scroll", positionAppearancePreview, { passive: true });
+    window.addEventListener("resize", complete);
+    document.addEventListener("visibilitychange", onVisibility);
+    frame = requestAnimationFrame(tick);
+  }
+
+  function revealAppearance() {
+    var next = { theme: theme, mode: colorMode };
+    var last = appearanceQueue.length ? appearanceQueue[appearanceQueue.length - 1] : activeAppearance;
+    if (!last) last = { theme: document.documentElement.dataset.theme, mode: document.documentElement.dataset.colorMode };
+    if (last.theme === next.theme && last.mode === next.mode) return;
+    appearanceQueue.push(next);
+    runAppearanceQueue();
   }
 
   /* ================= НАСТРОЙКИ ================= */
@@ -4491,7 +4675,8 @@ window.I18N.zh = {
       if (!event.detail && !languageList.inert) setLanguageListOpen(false, true);
       if (language.id !== requestedLanguage) {
         requestedLanguage = language.id;
-        revealViewChange();
+        applyLang(requestedLanguage);
+        if (activeAppearance) refreshAppearancePreview();
       }
     });
     languageList.firstElementChild.append(button);
@@ -4620,12 +4805,12 @@ window.I18N.zh = {
       case "palette":
         theme = choice.value;
         try { localStorage.setItem("site-theme", theme); } catch (e) {}
-        revealViewChange();
+        revealAppearance();
         break;
       case "color-mode":
         colorMode = choice.value;
         try { localStorage.setItem("site-color-mode", colorMode); } catch (e) {}
-        revealViewChange();
+        revealAppearance();
         break;
     }
   });
@@ -4668,8 +4853,6 @@ window.I18N.zh = {
     setMenu(!nav.classList.contains("open"));
   });
   document.addEventListener("click", function (event) {
-    // A document-wide snapshot can temporarily retarget taps at the root.
-    if (!canRevealContent && viewChange && event.target === document.documentElement) return;
     if (nav.classList.contains("open") && !nav.contains(event.target)) {
       var restoreFocus = mobileLinks.contains(document.activeElement);
       setMenu(false);
@@ -4682,7 +4865,16 @@ window.I18N.zh = {
   /* ---------- Плавный переход по якорям ----------
      Родной smooth-scroll браузера на длинных дистанциях едет через все секции
      и застревает на промежуточных. Считаем позицию один раз и ведём сами. */
-  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motionPreference = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  var reduceMotion = !!(motionPreference && motionPreference.matches);
+  if (motionPreference) {
+    var updateMotionPreference = function (event) {
+      reduceMotion = event.matches;
+      if (reduceMotion && resultAnimation) { resultAnimation.cancel(); resultAnimation = null; }
+    };
+    if (motionPreference.addEventListener) motionPreference.addEventListener("change", updateMotionPreference);
+    else if (motionPreference.addListener) motionPreference.addListener(updateMotionPreference);
+  }
   var htmlEl = document.documentElement;
 
   function anchorTop(el) {

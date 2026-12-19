@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- История развития искусственного интеллекта · version 44 (тема по настройкам системы) (19.12.2026) -->
+<!-- История развития искусственного интеллекта · version 45 (50 вопросов и обновлённые эффекты теста) (19.12.2026) -->
 <html lang="ru" data-color-mode="light" data-theme="red">
 <head>
 <meta charset="UTF-8">
@@ -1451,6 +1451,95 @@ html[data-color-mode="light"][data-theme="green"] { --rgb-1: 21, 108, 75; }
   .nav .settings-panel { right: -60px; width: min(380px, calc(100vw - 32px)); }
 }
 
+/* Выбранная палитра */
+.settings-palette .sw {
+  box-shadow: none;
+  outline: none;
+  transition: transform 0.22s var(--settings-motion);
+}
+.sw-red { --sw-ring: #ad2545; }
+.sw-purple { --sw-ring: #716ed3; }
+.sw-synthora { --sw-ring: #5086bc; }
+.sw-orange { --sw-ring: #c65b19; }
+.sw-green { --sw-ring: #18866b; }
+.sw-mono { --sw-ring: #73777d; }
+.settings-palette input:checked + .sw {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel-solid), 0 0 0 3.5px var(--sw-ring);
+}
+.settings-palette input:focus-visible + .sw {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+.settings-palette .tick {
+  width: 22px; height: 22px;
+  background: #242a36;
+  background: color-mix(in srgb, var(--sw-ring) 28%, #151b26);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32), 0 1px 3px rgb(0 0 0 / 0.22);
+}
+.settings-palette .tick svg, .answer-mark svg { display: block; width: 14px; height: 14px; }
+
+/* Отклик на выбранный ответ */
+.option.correct, .option.wrong { animation: none; opacity: 1; }
+.option.correct {
+  background: linear-gradient(110deg, rgb(34 197 94 / 0.24), rgb(34 197 94 / 0.09));
+  border-color: #22b96a;
+}
+.option.wrong {
+  background: linear-gradient(110deg, rgb(239 68 68 / 0.24), rgb(239 68 68 / 0.09));
+  border-color: #e05252;
+}
+.answer-mark { display: grid; place-items: center; }
+.answer-mark.wrong-mark { background: #b8323c; }
+.option.correct-hit { animation: quiz-right-pulse 760ms ease-out both; }
+.option.wrong-hit { animation: quiz-wrong-shake 560ms ease-out both; }
+.option.correct-reveal { animation: quiz-right-pulse 760ms 140ms ease-out both; }
+.option:is(.correct-hit, .wrong-hit)::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
+  pointer-events: none; background-size: 230% 100%; background-repeat: no-repeat;
+  animation: quiz-sweep 700ms ease-out both;
+}
+.option.correct-hit::before {
+  background-image: linear-gradient(105deg, transparent 30%, rgb(74 222 128 / 0.42) 50%, transparent 70%);
+}
+.option.wrong-hit::before {
+  background-image: linear-gradient(105deg, transparent 30%, rgb(248 113 113 / 0.42) 50%, transparent 70%);
+}
+.option:is(.correct-hit, .wrong-hit, .correct-reveal) .answer-mark {
+  animation: quiz-mark-pop 430ms cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+.option.correct-reveal .answer-mark { animation-delay: 140ms; }
+@keyframes quiz-right-pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(34 197 94 / 0.55); }
+  42% { transform: scale(1.018); box-shadow: 0 0 0 5px rgb(34 197 94 / 0.22), 0 0 24px rgb(34 197 94 / 0.22); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(34 197 94 / 0); }
+}
+@keyframes quiz-wrong-shake {
+  0%, 100% { transform: translateX(0); box-shadow: 0 0 0 0 rgb(239 68 68 / 0); }
+  15% { transform: translateX(-6px); box-shadow: 0 0 0 4px rgb(239 68 68 / 0.3); }
+  32% { transform: translateX(5px); }
+  50% { transform: translateX(-3px); }
+  70% { transform: translateX(2px); }
+}
+@keyframes quiz-sweep {
+  0% { opacity: 0; background-position: 100% 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; background-position: 0 0; }
+}
+@keyframes quiz-mark-pop {
+  0% { opacity: 0; transform: translateY(-50%) scale(0.45); }
+  70% { opacity: 1; transform: translateY(-50%) scale(1.17); }
+  100% { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .option.correct-hit, .option.wrong-hit, .option.correct-reveal,
+  .option:is(.correct-hit, .wrong-hit)::before,
+  .option:is(.correct-hit, .wrong-hit, .correct-reveal) .answer-mark {
+    animation: none !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1544,7 +1633,7 @@ html[data-color-mode="light"][data-theme="green"] { --rgb-1: 21, 108, 75; }
       <div class="stat"><div class="stat-num" data-count="8">8</div><div class="stat-label" data-i18n="stat1">этапов истории</div></div>
       <div class="stat"><div class="stat-num" data-count="12">12</div><div class="stat-label" data-i18n="stat2">учёных</div></div>
       <div class="stat"><div class="stat-num" data-count="80" data-suffix="+">80+</div><div class="stat-label" data-i18n="stat3">лет развития</div></div>
-      <div class="stat"><div class="stat-num" data-count="30">30</div><div class="stat-label" data-i18n="stat4">вопросов в базе</div></div>
+      <div class="stat"><div class="stat-num" data-count="50">50</div><div class="stat-label" data-i18n="stat4">вопросов в базе</div></div>
     </div>
   </div>
 </header>
@@ -1802,7 +1891,7 @@ window.I18N.ru = {
     "res_perfect_t": "Безупречно!",
     "res_perfect_x": "Все пять ответов верны — именно такая системность и нужна будущему специалисту.",
     "res_good_t": "Почти получилось",
-    "res_good_x": "Верных ответов {n} из {total}. Следующая попытка — уже другие пять вопросов из тридцати.",
+    "res_good_x": "Верных ответов {n} из {total}. Следующая попытка — уже другие пять вопросов из пятидесяти.",
     "res_low_t": "Стоит повторить",
     "res_low_x": "Верных ответов {n} из {total}. Прокрутите хронологию и попробуйте снова — вопросы будут другие.",
     "best_label": "Лучший результат: {n} из {total}",
@@ -2141,35 +2230,55 @@ window.I18N.ru = {
   ],
   quiz: [
     {"id": "q01", "topic": "stage-1", "q": "В каком году состоялась Дартмутская конференция, с которой принято отсчитывать начало ИИ как науки?", "options": ["1943", "1950", "1956", "1966"], "a": 2, "explain": "Летом 1956 года в Дартмутском колледже прошёл семинар, на котором закрепился термин «искусственный интеллект», предложенный Джоном Маккарти ещё в заявке 1955 года."},
-    {"id": "q02", "topic": "stage-1", "q": "Что такое тест Тьюринга?", "options": ["Проверка скорости вычислений машины", "Критерий неотличимости машины от человека в текстовом диалоге", "Соревнование шахматных программ", "Метод обучения нейронной сети"], "a": 1, "explain": "В 1950 году Тьюринг предложил игру в имитацию: судья пытается отличить машину от человека по текстовым ответам."},
+    {"id": "q02", "topic": "stage-1", "q": "Что проверяет тест Тьюринга?", "options": ["Скорость вычислений машины", "Различимость человека и машины", "Качество шахматной игры", "Скорость обучения сети"], "a": 1, "explain": "В 1950 году Тьюринг предложил игру в имитацию: судья пытается отличить машину от человека по текстовым ответам."},
     {"id": "q03", "topic": "stage-2", "q": "Кто создал персептрон — одну из ранних обучаемых нейросетевых моделей?", "options": ["Алан Тьюринг", "Фрэнк Розенблатт", "Джон Маккарти", "Марвин Минский"], "a": 1, "explain": "Персептрон создал Фрэнк Розенблатт в 1957–1958 годах."},
     {"id": "q04", "topic": "guide", "q": "Какая архитектура, предложенная в 2017 году, лежит в основе современных языковых моделей?", "options": ["Рекуррентная сеть LSTM", "Свёрточная сеть", "Трансформер", "Генеративно-состязательная сеть"], "a": 2, "explain": "В статье «Attention Is All You Need» (2017) исследователи Google предложили трансформер — архитектуру на механизме внимания. На её основе созданы BERT, GPT и другие современные модели."},
-    {"id": "q05", "topic": "timeline", "q": "Какой вывод об истории ИИ обоснован в этой работе?", "options": ["Развитие шло без ограничений", "Ожидания и ограничения влияли на интерес к методам", "Нейросети полностью заменили программирование", "Символический ИИ исчез после 1956 года"], "a": 1, "explain": "Восемь этапов — выбранная автором учебная схема. Завышенные ожидания и ограничения влияли на интерес к методам, но универсального цикла нет. Символический ИИ продолжает развиваться, а трансформеры относятся к глубокому обучению."},
+    {"id": "q05", "topic": "timeline", "q": "Какой вывод об истории ИИ обоснован в этой работе?", "options": ["Все методы развивались без серьёзных ограничений", "На методы влияли ожидания и ограничения", "Нейросети сразу заменили все программы", "Символические методы исчезли после Дартмута"], "a": 1, "explain": "Восемь этапов — выбранная автором учебная схема. Завышенные ожидания и ограничения влияли на интерес к методам, но универсального цикла нет. Символический ИИ продолжает развиваться, а трансформеры относятся к глубокому обучению."},
     {"id": "q06", "topic": "stage-1", "q": "Кто предложил термин «искусственный интеллект»?", "options": ["Алан Тьюринг", "Джон Маккарти", "Марвин Минский", "Аллен Ньюэлл"], "a": 1, "explain": "Термин появился в заявке Джона Маккарти на Дартмутский семинар 1955 года и закрепился на самой конференции 1956 года."},
     {"id": "q07", "topic": "stage-1", "q": "В каком году Маккаллок и Питтс описали модель формального нейрона?", "options": ["1936", "1943", "1950", "1956"], "a": 1, "explain": "В 1943 году Уоррен Маккаллок и Уолтер Питтс предложили математическую модель нейрона — с этой работы принято отсчитывать нейросетевые исследования."},
     {"id": "q08", "topic": "stage-1", "q": "Как называлась программа Ньюэлла, Саймона и Шоу, разработанная в 1955–1956 годах, доказывавшая теоремы из «Оснований математики»?", "options": ["Logic Theorist", "ELIZA", "DENDRAL", "Shakey"], "a": 0, "explain": "Logic Theorist доказала несколько десятков теорем из «Оснований математики» Уайтхеда и Рассела — это была одна из первых программ, имитирующих рассуждение."},
-    {"id": "q09", "topic": "stage-3", "q": "Что означает термин «зима ИИ»?", "options": ["Сезонный спад продаж компьютеров", "Период сокращения финансирования и интереса к ИИ", "Остановка всех исследовательских лабораторий", "Запрет на исследования искусственного интеллекта"], "a": 1, "explain": "Так называют периоды после завышенных ожиданий — в середине 1970-х и в конце 1980-х, — когда финансирование и интерес к ИИ резко падали."},
+    {"id": "q09", "topic": "stage-3", "q": "Что означает термин «зима ИИ»?", "options": ["Сезонный спад продаж компьютеров", "Спад интереса и финансирования ИИ", "Закрытие всех научных лабораторий", "Запрет на исследования искусственного интеллекта"], "a": 1, "explain": "Так называют периоды после завышенных ожиданий — в середине 1970-х и в конце 1980-х, — когда финансирование и интерес к ИИ резко падали."},
     {"id": "q10", "topic": "stage-2", "q": "Какая книга 1969 года анализировала ограничения однослойных персептронов?", "options": ["«Персептроны» Минского и Паперта", "«Кибернетика» Винера", "«Вычислительные машины и интеллект» Тьюринга", "«Общая теория систем» Берталанфи"], "a": 0, "explain": "Книга «Персептроны» Минского и Паперта исследовала ограничения этого класса моделей; спад интереса имел несколько причин."},
     {"id": "q11", "topic": "stage-2", "q": "Как называлась программа-собеседник Вейценбаума, описанная в статье 1966 года?", "options": ["ELIZA", "SHRDLU", "PARRY", "DENDRAL"], "a": 0, "explain": "Один из сценариев ELIZA имитировал беседу с психотерапевтом, преобразуя реплики пользователя по шаблонам."},
-    {"id": "q12", "topic": "stage-4", "q": "Что такое экспертные системы?", "options": ["Программы, использующие базу знаний и правила вывода", "Нейросети с миллионами параметров", "Системы распознавания речи", "Программы для игры в шахматы"], "a": 0, "explain": "Экспертная система хранит знания специалистов в виде правил «если — то» и объясняет ход вывода, поэтому её решения можно проверить."},
+    {"id": "q12", "topic": "stage-4", "q": "Что лежит в основе экспертных систем?", "options": ["База знаний и правила вывода", "Нейросеть и набор весов", "Микрофон и распознаватель речи", "Поисковик и индекс документов"], "a": 0, "explain": "Экспертная система хранит знания специалистов в виде правил «если — то» и объясняет ход вывода, поэтому её решения можно проверить."},
     {"id": "q13", "topic": "stage-2", "q": "Для чего предназначалась экспертная система DENDRAL?", "options": ["Анализ химических спектров", "Машинный перевод", "Игра в шахматы", "Управление роботом"], "a": 0, "explain": "DENDRAL была одной из ранних экспертных систем. Она помогала выдвигать гипотезы о структуре молекул по данным масс-спектрометрии."},
     {"id": "q14", "topic": "stage-5", "q": "Какая система победила Гарри Каспарова в матче 1997 года?", "options": ["Deep Blue", "AlphaGo", "Stockfish", "Watson"], "a": 0, "explain": "Deep Blue компании IBM выиграла матч у Каспарова со счётом 3,5:2,5. Победа была одержана перебором вариантов и специализированным железом, а не обучением."},
     {"id": "q15", "topic": "stage-6", "q": "Какая нейросеть выиграла соревнование ILSVRC в 2012 году?", "options": ["AlexNet", "ResNet", "VGG-16", "LeNet-5"], "a": 0, "explain": "AlexNet показала top-5 тестовую ошибку 15,3 % против 26,2 % у второго результата: разница 10,9 процентного пункта (около 11)."},
     {"id": "q16", "topic": "stage-6", "q": "Какова разница top-5 тестовой ошибки AlexNet и второго результата на ILSVRC-2012, в процентных пунктах?", "options": ["3", "7", "10,9", "20"], "a": 2, "explain": "На ILSVRC-2012 top-5 ошибка AlexNet составила 15,3 % против 26,2 % у следующего результата: разница 10,9 процентного пункта (около 11). Правильный класс отсутствует среди пяти лучших предсказаний — это top-5 ошибка."},
     {"id": "q17", "topic": "stage-6", "q": "В каком году AlphaGo победила Ли Седоля?", "options": ["2012", "2014", "2016", "2020"], "a": 2, "explain": "В марте 2016 года AlphaGo от DeepMind выиграла матч у Ли Седоля со счётом 4:1. В 2017 году её преемница AlphaGo Zero научилась игре только через самоигру."},
-    {"id": "q18", "topic": "guide", "q": "На чём основан символический подход в ИИ?", "options": ["На правилах, логике и символах", "На статистике текстов", "На биологических нейронах", "На эволюционном отборе"], "a": 0, "explain": "Символический ИИ описывает знания формулами и правилами вывода; его сильная сторона — объяснимость, слабая — хрупкость при столкновении с реальным миром."},
+    {"id": "q18", "topic": "guide", "q": "На чём основан символический подход в ИИ?", "options": ["На символах и логических правилах", "На весах и числовых связях", "На примерах и готовых метках", "На мутациях и отборе"], "a": 0, "explain": "Символический ИИ описывает знания формулами и правилами вывода; его сильная сторона — объяснимость, слабая — хрупкость при столкновении с реальным миром."},
     {"id": "q19", "topic": "scientists", "q": "Кого называют «крёстным отцом глубокого обучения»?", "options": ["Джеффри Хинтон", "Марвин Минский", "Джон Маккарти", "Герберт Саймон"], "a": 0, "explain": "Джеффри Хинтон вместе с учениками развивал обратное распространение ошибки и глубокие сети в те годы, когда это направление считалось тупиковым."},
-    {"id": "q20", "topic": "facts", "q": "За что в 2024 году вручили Нобелевскую премию по физике?", "options": ["За работы по нейронным сетям — Хопфилду и Хинтону", "За квантовые вычисления", "За открытие графена", "За исследования лазеров"], "a": 0, "explain": "Хопфилд и Хинтон награждены за фундаментальные открытия и изобретения, сделавшие возможным машинное обучение с искусственными нейронными сетями."},
+    {"id": "q20", "topic": "facts", "q": "За что в 2024 году вручили Нобелевскую премию по физике?", "options": ["За исследования искусственных нейросетей", "За исследования квантовых компьютеров", "За исследования свойств графена", "За исследования лазерного излучения"], "a": 0, "explain": "Хопфилд и Хинтон награждены за фундаментальные открытия и изобретения, сделавшие возможным машинное обучение с искусственными нейронными сетями."},
     {"id": "q21", "topic": "guide", "q": "Что такое обучение с учителем?", "options": ["Обучение на размеченных примерах", "Обучение без данных", "Обучение на случайных сигналах", "Ручная настройка всех весов"], "a": 0, "explain": "Модель видит пары «вход — правильный ответ» и подстраивает веса так, чтобы ошибаться меньше. Так обучают распознавание изображений и речи."},
     {"id": "q22", "topic": "guide", "q": "Какова цель предобучения авторегрессионной языковой модели типа GPT?", "options": ["Предсказать следующий токен по контексту", "Восстановить только случайно скрытые токены", "Выбрать ответ по оценке предпочтений человека", "Настроить только базу внешних документов"], "a": 0, "explain": "Предсказывать следующий токен по предыдущему контексту. Это цель авторегрессионного предобучения; дообучение и модели с маскированием используют другие задачи."},
     {"id": "q23", "topic": "guide", "q": "Что называют «галлюцинацией» языковой модели?", "options": ["Уверенный, но неверный ответ", "Сбой питания сервера", "Ошибку перевода интерфейса", "Повтор вопроса пользователя"], "a": 0, "explain": "Галлюцинация — правдоподобное, но неверное содержание. Ошибки связаны с данными, обучением и генерацией; подключение поиска помогает, но не гарантирует истинность."},
     {"id": "q24", "topic": "scientists", "q": "Кто основал исследовательский проект ИИ в MIT в 1959 году?", "options": ["Марвин Минский и Джон Маккарти", "Алан Тьюринг и Клод Шеннон", "Аллен Ньюэлл и Герберт Саймон", "Джеффри Хинтон и Ян Лекун"], "a": 0, "explain": "По истории MIT, Маккарти и Минский основали исследовательский проект ИИ в 1959 году. Его работа стала основой дальнейшей лаборатории ИИ."},
-    {"id": "q25", "topic": "scientists", "q": "Чем известен Виктор Глушков?", "options": ["Развивал кибернетику и проект ОГАС", "Создал язык LISP", "Написал программу ELIZA", "Создал AlphaGo"], "a": 0, "explain": "Виктор Глушков — один из основателей кибернетики в СССР, руководитель Института кибернетики АН УССР и разработок ОГАС."},
+    {"id": "q25", "topic": "scientists", "q": "Чем известен Виктор Глушков?", "options": ["Развивал кибернетику и проект ОГАС", "Создал язык программирования LISP", "Разработал программу диалога ELIZA", "Создал систему AlphaGo для го"], "a": 0, "explain": "Виктор Глушков — один из основателей кибернетики в СССР, руководитель Института кибернетики АН УССР и разработок ОГАС."},
     {"id": "q26", "topic": "stage-7", "q": "Что предсказывает AlphaFold?", "options": ["Пространственную структуру белков", "Погоду на неделю", "Дорожный трафик", "Текст следующей статьи"], "a": 0, "explain": "AlphaFold от DeepMind предсказывает трёхмерную структуру белка по последовательности аминокислот; на CASP14 в 2020 году точность для многих белков была сопоставима с экспериментальными методами, а описание AlphaFold2 опубликовано в Nature в 2021 году."},
     {"id": "q27", "topic": "stage-7", "q": "В каком году вышла модель GPT-3?", "options": ["2018", "2020", "2022", "2023"], "a": 1, "explain": "GPT-3 появилась в 2020 году и показала, что модель с 175 миллиардами параметров справляется с новыми задачами без дообучения."},
     {"id": "q28", "topic": "guide", "q": "Какой механизм лежит в основе трансформера?", "options": ["Внимание (attention)", "Свёртка", "Рекурсия", "Обратное распространение"], "a": 0, "explain": "Механизм внимания позволяет каждому слову учитывать все остальные в предложении, поэтому обучение хорошо распараллеливается на видеокартах."},
     {"id": "q29", "topic": "stage-6", "q": "Что такое GAN?", "options": ["Генеративно-состязательная сеть", "Граф-аналитическая сеть", "Глобальная сеть доступа", "Генератор алгоритмов"], "a": 0, "explain": "Две сети — генератор и дискриминатор — обучаются друг против друга. Идею предложил Иэн Гудфеллоу с коллегами в 2014 году."},
-    {"id": "q30", "topic": "timeline", "q": "Сколько этапов развития ИИ выделено в исследовании?", "options": ["Четыре", "Шесть", "Восемь", "Десять"], "a": 2, "explain": "Учебная периодизация: границы условны, подходы развиваются параллельно. Нажмите на этап, чтобы открыть события и источники."}
+    {"id": "q30", "topic": "timeline", "q": "Сколько этапов развития ИИ выделено в исследовании?", "options": ["Четыре", "Шесть", "Восемь", "Десять"], "a": 2, "explain": "Учебная периодизация: границы условны, подходы развиваются параллельно. Нажмите на этап, чтобы открыть события и источники."},
+    {"id": "q31", "topic": "stage-2", "q": "Кто создал программу ELIZA?", "options": ["Джон Маккарти", "Марвин Минский", "Джозеф Вейценбаум", "Герберт Саймон"], "a": 2, "explain": "Джозеф Вейценбаум описал ELIZA в 1966 году."},
+    {"id": "q32", "topic": "stage-2", "q": "Какой мир моделировала программа SHRDLU?", "options": ["Мир геометрических блоков", "Мир шахматных фигур", "Мир химических молекул", "Мир погодных карт"], "a": 0, "explain": "SHRDLU понимала команды в виртуальном мире блоков."},
+    {"id": "q33", "topic": "guide", "q": "Какой подход учится на наградах за действия?", "options": ["Обучение с учителем", "Обучение без учителя", "Символический вывод", "Обучение с подкреплением"], "a": 3, "explain": "При обучении с подкреплением агент получает награды за действия."},
+    {"id": "q34", "topic": "guide", "q": "Что означает переобучение модели?", "options": ["Хорошо работает на новых данных", "Точен на обучении, слаб на новых", "Плохо работает на всех данных", "Лучше учится при меньших данных"], "a": 1, "explain": "При переобучении модель подстраивается под обучающие данные и хуже работает на новых."},
+    {"id": "q35", "topic": "guide", "q": "Что обычно выдаёт классификатор?", "options": ["Числовой прогноз цены", "Новую текстовую историю", "Метку заданного класса", "Группу похожих объектов"], "a": 2, "explain": "Классификатор относит объект к одному или нескольким заданным классам."},
+    {"id": "q36", "topic": "guide", "q": "Что делает токенизатор текста?", "options": ["Делит текст на токены", "Меняет веса нейросети", "Оценивает ошибку модели", "Выбирает набор меток"], "a": 0, "explain": "Токенизатор преобразует текст в последовательность токенов."},
+    {"id": "q37", "topic": "guide", "q": "Для чего нужна функция потерь?", "options": ["Для выбора размера текста", "Для создания новых меток", "Для хранения примеров", "Для оценки ошибки модели"], "a": 3, "explain": "Функция потерь измеряет, насколько предсказание отличается от цели."},
+    {"id": "q38", "topic": "guide", "q": "Что делает механизм внимания в трансформере?", "options": ["Удаляет все прошлые токены", "Учитывает связи между токенами", "Заменяет текст случайными числами", "Сохраняет только первый токен"], "a": 1, "explain": "Внимание взвешивает информацию из разных позиций последовательности."},
+    {"id": "q39", "topic": "guide", "q": "Какая архитектура применяет фильтры к участкам изображения?", "options": ["Рекуррентная сеть", "Сеть Хопфилда", "Свёрточная сеть", "Генеративная сеть"], "a": 2, "explain": "Свёрточные сети применяют фильтры к локальным областям изображения."},
+    {"id": "q40", "topic": "guide", "q": "Какова роль генератора в GAN?", "options": ["Создавать похожие на данные примеры", "Отличать реальные примеры от новых", "Размечать примеры готовыми классами", "Измерять точность готового классификатора"], "a": 0, "explain": "Генератор создаёт синтетические примеры, похожие на обучающие данные."},
+    {"id": "q41", "topic": "guide", "q": "Какой метод группирует похожие данные без меток?", "options": ["Линейная регрессия", "Обучение классификатора", "Кластеризация данных", "Предсказание токена"], "a": 2, "explain": "Кластеризация ищет группы похожих объектов без заданных меток."},
+    {"id": "q42", "topic": "guide", "q": "Как называется прогноз непрерывной числовой величины?", "options": ["Классификация", "Регрессия", "Кластеризация", "Токенизация"], "a": 1, "explain": "Регрессия предсказывает числовую величину, например цену."},
+    {"id": "q43", "topic": "stage-4", "q": "Для чего создавали экспертную систему MYCIN?", "options": ["Для анализа химических спектров", "Для игры в шахматы", "Для перевода научных текстов", "Для подбора лечения инфекций"], "a": 3, "explain": "MYCIN помогала выбирать антибиотики при некоторых бактериальных инфекциях."},
+    {"id": "q44", "topic": "guide", "q": "Какую логическую задачу не решает однослойный персептрон?", "options": ["Исключающее ИЛИ (XOR)", "Логическое И (AND)", "Логическое ИЛИ (OR)", "Логическое НЕ (NOT)"], "a": 0, "explain": "XOR нельзя разделить одной прямой, поэтому однослойному персептрону нужна дополнительная структура."},
+    {"id": "q45", "topic": "guide", "q": "Что скрывает модель BERT в задаче masked language modeling?", "options": ["Веса нейронной сети", "Токены исходного текста", "Названия обучающих файлов", "Ответы внешней базы"], "a": 1, "explain": "BERT учится восстанавливать выбранные скрытые токены по контексту."},
+    {"id": "q46", "topic": "guide", "q": "Что ограничивает контекстное окно языковой модели?", "options": ["Число цветов интерфейса", "Число слоёв в сети", "Число языков обучения", "Число доступных токенов"], "a": 3, "explain": "Контекстное окно задаёт объём токенов, доступных модели при обработке запроса."},
+    {"id": "q47", "topic": "guide", "q": "Для чего обычно используют валидационную выборку?", "options": ["Для выбора настроек модели", "Для хранения исходных файлов", "Для замены всех примеров", "Для выдачи ответов пользователю"], "a": 0, "explain": "Валидационная выборка помогает выбирать настройки модели во время разработки."},
+    {"id": "q48", "topic": "guide", "q": "Что происходит при выводе обученной модели?", "options": ["Модель получает новые веса", "Модель создаёт метки обучения", "Модель делает предсказание", "Модель делит данные на группы"], "a": 2, "explain": "При выводе обученная модель применяет свои параметры для предсказания."},
+    {"id": "q49", "topic": "guide", "q": "Что означает перенос обучения?", "options": ["Удаление всех весов модели", "Использование ранее обученных признаков", "Замена данных случайным шумом", "Случайный выбор новых меток"], "a": 1, "explain": "Перенос обучения использует знания или признаки ранее обученной модели для новой задачи."},
+    {"id": "q50", "topic": "stage-2", "q": "Какой язык создал Джон Маккарти для обработки списков?", "options": ["Fortran", "COBOL", "Prolog", "Lisp"], "a": 3, "explain": "Джон Маккарти разработал Lisp для работы со списками."}
   ]
 };
 
@@ -2220,7 +2329,7 @@ window.I18N.en = {
     "res_perfect_t": "Flawless!",
     "res_perfect_x": "All five answers are correct — exactly the systematic knowledge a future specialist needs.",
     "res_good_t": "Almost there",
-    "res_good_x": "{n} of {total} correct. The next attempt uses five different questions out of thirty.",
+    "res_good_x": "{n} of {total} correct. The next attempt uses five different questions out of fifty.",
     "res_low_t": "Worth reviewing",
     "res_low_x": "{n} of {total} correct. Scroll through the timeline and try again — the questions will be different.",
     "best_label": "Best result: {n} of {total}",
@@ -2559,35 +2668,55 @@ window.I18N.en = {
   ],
   quiz: [
     {"id": "q01", "topic": "stage-1", "q": "In what year did the Dartmouth conference take place — the event usually taken as the start of AI as a science?", "options": ["1943", "1950", "1956", "1966"], "a": 2, "explain": "In the summer of 1956 a workshop at Dartmouth College established the term “artificial intelligence”, coined by John McCarthy in his 1955 proposal."},
-    {"id": "q02", "topic": "stage-1", "q": "What is the Turing test?", "options": ["A benchmark of a machine’s computing speed", "A criterion of a machine being indistinguishable from a human in a text dialogue", "A chess-program tournament", "A method of training a neural network"], "a": 1, "explain": "In 1950 Turing proposed the imitation game: a judge tries to distinguish a machine from a person by their written replies."},
+    {"id": "q02", "topic": "stage-1", "q": "What does the Turing test assess?", "options": ["Machine computing speed", "Distinguishing humans from machines", "Quality of chess play", "Network training speed"], "a": 1, "explain": "In 1950 Turing proposed the imitation game: a judge tries to distinguish a machine from a person by their written replies."},
     {"id": "q03", "topic": "stage-2", "q": "Who created the perceptron, an early trainable neural model?", "options": ["Alan Turing", "Frank Rosenblatt", "John McCarthy", "Marvin Minsky"], "a": 1, "explain": "Frank Rosenblatt created the perceptron in 1957–1958."},
     {"id": "q04", "topic": "guide", "q": "Which architecture proposed in 2017 underpins modern language models?", "options": ["The LSTM recurrent network", "The convolutional network", "The transformer", "The generative adversarial network"], "a": 2, "explain": "In “Attention Is All You Need” (2017) Google researchers proposed the transformer, an architecture built on attention. BERT, GPT and other modern models are based on it."},
-    {"id": "q05", "topic": "timeline", "q": "Which historical conclusion is supported in this study?", "options": ["Development had no limitations", "Expectations and limitations influenced interest in methods", "Neural networks replaced all programming", "Symbolic AI disappeared after 1956"], "a": 1, "explain": "These eight stages are the author’s educational framework. Expectations and limitations influenced interest in methods, without a universal cycle. Symbolic AI persists; transformers are part of deep learning."},
+    {"id": "q05", "topic": "timeline", "q": "Which historical conclusion is supported in this study?", "options": ["All methods developed without serious limitations", "Expectations and limitations shaped interest in methods", "Neural networks immediately replaced all programs", "Symbolic methods vanished after Dartmouth"], "a": 1, "explain": "These eight stages are the author’s educational framework. Expectations and limitations influenced interest in methods, without a universal cycle. Symbolic AI persists; transformers are part of deep learning."},
     {"id": "q06", "topic": "stage-1", "q": "Who coined the term “artificial intelligence”?", "options": ["Alan Turing", "John McCarthy", "Marvin Minsky", "Allen Newell"], "a": 1, "explain": "The term appeared in John McCarthy’s 1955 proposal for the Dartmouth workshop and took hold at the conference itself in 1956."},
     {"id": "q07", "topic": "stage-1", "q": "In what year did McCulloch and Pitts describe the formal neuron?", "options": ["1936", "1943", "1950", "1956"], "a": 1, "explain": "In 1943 Warren McCulloch and Walter Pitts proposed a mathematical model of the neuron; neural-network research is usually traced back to this paper."},
     {"id": "q08", "topic": "stage-1", "q": "What was the name of the Newell, Simon and Shaw program developed in 1955–1956 that proved theorems from the Principia?", "options": ["Logic Theorist", "ELIZA", "DENDRAL", "Shakey"], "a": 0, "explain": "Logic Theorist proved several dozen theorems from Whitehead and Russell’s Principia — one of the first programs to imitate reasoning."},
-    {"id": "q09", "topic": "stage-3", "q": "What does the term “AI winter” mean?", "options": ["A seasonal drop in computer sales", "A period of shrinking funding and interest in AI", "A shutdown of all research labs", "A ban on artificial intelligence research"], "a": 1, "explain": "It names the periods that followed inflated expectations — in the mid-1970s and the late 1980s — when funding and interest in AI collapsed."},
+    {"id": "q09", "topic": "stage-3", "q": "What does the term “AI winter” mean?", "options": ["A seasonal fall in computer sales", "A decline in AI funding and interest", "The closure of all research laboratories", "A ban on artificial intelligence research"], "a": 1, "explain": "It names the periods that followed inflated expectations — in the mid-1970s and the late 1980s — when funding and interest in AI collapsed."},
     {"id": "q10", "topic": "stage-2", "q": "Which 1969 book analysed limitations of single-layer perceptrons?", "options": ["“Perceptrons” by Minsky and Papert", "“Cybernetics” by Wiener", "“Computing Machinery and Intelligence” by Turing", "“General System Theory” by Bertalanffy"], "a": 0, "explain": "Minsky and Papert’s Perceptrons analysed limitations of this class of models; declining interest had several causes."},
     {"id": "q11", "topic": "stage-2", "q": "What was Weizenbaum’s conversational program described in a 1966 paper called?", "options": ["ELIZA", "SHRDLU", "PARRY", "DENDRAL"], "a": 0, "explain": "One ELIZA script mimicked a psychotherapist by transforming the user’s replies with templates."},
-    {"id": "q12", "topic": "stage-4", "q": "What are expert systems?", "options": ["Programs that use a knowledge base and inference rules", "Neural networks with millions of parameters", "Speech recognition systems", "Chess-playing programs"], "a": 0, "explain": "An expert system stores specialists’ knowledge as if–then rules and explains its reasoning, so its conclusions can be checked."},
+    {"id": "q12", "topic": "stage-4", "q": "What underpins expert systems?", "options": ["A knowledge base and inference rules", "A neural network and weights", "A microphone and speech recognizer", "A search engine and index"], "a": 0, "explain": "An expert system stores specialists’ knowledge as if–then rules and explains its reasoning, so its conclusions can be checked."},
     {"id": "q13", "topic": "stage-2", "q": "What was the DENDRAL expert system built for?", "options": ["Analysing chemical spectra", "Machine translation", "Playing chess", "Controlling a robot"], "a": 0, "explain": "DENDRAL was an early expert system. It generated hypotheses about molecular structures from mass spectrometry data."},
     {"id": "q14", "topic": "stage-5", "q": "Which system beat Garry Kasparov in their 1997 match?", "options": ["Deep Blue", "AlphaGo", "Stockfish", "Watson"], "a": 0, "explain": "IBM’s Deep Blue won the match 3.5–2.5. The victory came from brute-force search and special-purpose hardware rather than learning."},
     {"id": "q15", "topic": "stage-6", "q": "Which neural network won ILSVRC in 2012?", "options": ["AlexNet", "ResNet", "VGG-16", "LeNet-5"], "a": 0, "explain": "AlexNet achieved 15.3% top-5 test error versus the runner-up’s 26.2%: a 10.9 percentage-point difference (about 11)."},
     {"id": "q16", "topic": "stage-6", "q": "What was the top-5 test error gap between AlexNet and the runner-up on ILSVRC-2012, in percentage points?", "options": ["3", "7", "10.9", "20"], "a": 2, "explain": "On ILSVRC-2012 AlexNet achieved 15.3% top-5 test error versus the runner-up’s 26.2%: 10.9 percentage points (about 11). Top-5 error means the correct class is absent from the five best predictions."},
     {"id": "q17", "topic": "stage-6", "q": "In what year did AlphaGo beat Lee Sedol?", "options": ["2012", "2014", "2016", "2020"], "a": 2, "explain": "In March 2016 DeepMind’s AlphaGo won the match against Lee Sedol 4–1. In 2017 its successor AlphaGo Zero learned the game from self-play alone."},
-    {"id": "q18", "topic": "guide", "q": "What is the symbolic approach in AI based on?", "options": ["Rules, logic and symbols", "Text statistics", "Biological neurons", "Evolutionary selection"], "a": 0, "explain": "Symbolic AI represents knowledge as formulas and inference rules. Its strength is explainability, its weakness is fragility in the real world."},
+    {"id": "q18", "topic": "guide", "q": "What does symbolic AI rely on?", "options": ["Symbols and logical rules", "Weights and numerical connections", "Examples and predefined labels", "Mutations and selection"], "a": 0, "explain": "Symbolic AI represents knowledge as formulas and inference rules. Its strength is explainability, its weakness is fragility in the real world."},
     {"id": "q19", "topic": "scientists", "q": "Who is called the “godfather of deep learning”?", "options": ["Geoffrey Hinton", "Marvin Minsky", "John McCarthy", "Herbert Simon"], "a": 0, "explain": "Geoffrey Hinton and his students developed backpropagation and deep networks in the years when the field was considered a dead end."},
-    {"id": "q20", "topic": "facts", "q": "What was the 2024 Nobel Prize in Physics awarded for?", "options": ["Work on neural networks — to Hopfield and Hinton", "Quantum computing", "The discovery of graphene", "Laser research"], "a": 0, "explain": "Hopfield and Hinton were honoured for foundational discoveries and inventions enabling machine learning with artificial neural networks."},
+    {"id": "q20", "topic": "facts", "q": "What was the 2024 Nobel Prize in Physics awarded for?", "options": ["For research on artificial neural networks", "For research on quantum computers", "For research on graphene properties", "For research on laser radiation"], "a": 0, "explain": "Hopfield and Hinton were honoured for foundational discoveries and inventions enabling machine learning with artificial neural networks."},
     {"id": "q21", "topic": "guide", "q": "What is supervised learning?", "options": ["Learning from labelled examples", "Learning without any data", "Learning from random signals", "Hand-tuning every weight"], "a": 0, "explain": "The model sees input–answer pairs and adjusts its weights to make fewer mistakes. Image and speech recognition are trained this way."},
     {"id": "q22", "topic": "guide", "q": "What is the pretraining objective of a GPT-style autoregressive language model?", "options": ["Predict the next token from context", "Recover only randomly masked tokens", "Select a response using human preference scores", "Update only an external document database"], "a": 0, "explain": "Predict the next token given preceding context. This is autoregressive pretraining; fine-tuning and masked models use other objectives."},
     {"id": "q23", "topic": "guide", "q": "What is a language model “hallucination”?", "options": ["A confident but false answer", "A server power failure", "A translation error in the interface", "Repeating the user’s question"], "a": 0, "explain": "A hallucination is plausible but incorrect content. Data, training and generation can contribute; retrieval helps but does not guarantee truth."},
     {"id": "q24", "topic": "scientists", "q": "Who founded MIT’s Artificial Intelligence Project in 1959?", "options": ["Marvin Minsky and John McCarthy", "Alan Turing and Claude Shannon", "Allen Newell and Herbert Simon", "Geoffrey Hinton and Yann LeCun"], "a": 0, "explain": "MIT’s history credits McCarthy and Minsky with founding the AI Project in 1959, a foundation for the later AI Lab."},
-    {"id": "q25", "topic": "scientists", "q": "What is Viktor Glushkov known for?", "options": ["Advanced cybernetics and the OGAS project", "Created LISP", "Wrote ELIZA", "Created AlphaGo"], "a": 0, "explain": "Viktor Glushkov was one of the founders of Soviet cybernetics, head of the Ukrainian SSR Institute of Cybernetics and a leader of OGAS work."},
+    {"id": "q25", "topic": "scientists", "q": "What is Viktor Glushkov known for?", "options": ["Advanced cybernetics and the OGAS project", "Created the Lisp programming language", "Developed the ELIZA dialogue program", "Created the AlphaGo game system"], "a": 0, "explain": "Viktor Glushkov was one of the founders of Soviet cybernetics, head of the Ukrainian SSR Institute of Cybernetics and a leader of OGAS work."},
     {"id": "q26", "topic": "stage-7", "q": "What does AlphaFold predict?", "options": ["The three-dimensional structure of proteins", "The weather for a week", "Road traffic", "The text of the next paper"], "a": 0, "explain": "DeepMind’s AlphaFold predicts a protein’s 3D structure from its amino-acid sequence; at CASP14 in 2020 its accuracy for many proteins was comparable to experimental methods; the AlphaFold2 methodology was published in Nature in 2021."},
     {"id": "q27", "topic": "stage-7", "q": "In what year was GPT-3 released?", "options": ["2018", "2020", "2022", "2023"], "a": 1, "explain": "GPT-3 arrived in 2020 and showed that a model with 175 billion parameters can handle new tasks without fine-tuning."},
     {"id": "q28", "topic": "guide", "q": "Which mechanism underpins the transformer?", "options": ["Attention", "Convolution", "Recursion", "Backpropagation"], "a": 0, "explain": "Attention lets every word weigh all the others in the sentence, so training parallelises well on GPUs."},
     {"id": "q29", "topic": "stage-6", "q": "What is a GAN?", "options": ["A generative adversarial network", "A graph-analytic network", "A global access network", "An algorithm generator"], "a": 0, "explain": "Two networks — a generator and a discriminator — train against each other. Ian Goodfellow and colleagues proposed the idea in 2014."},
-    {"id": "q30", "topic": "timeline", "q": "How many stages of AI development does the study identify?", "options": ["Four", "Six", "Eight", "Ten"], "a": 2, "explain": "An educational periodisation: boundaries are approximate and approaches coexist. Open a stage for events and sources."}
+    {"id": "q30", "topic": "timeline", "q": "How many stages of AI development does the study identify?", "options": ["Four", "Six", "Eight", "Ten"], "a": 2, "explain": "An educational periodisation: boundaries are approximate and approaches coexist. Open a stage for events and sources."},
+    {"id": "q31", "topic": "stage-2", "q": "Who created ELIZA?", "options": ["John McCarthy", "Marvin Minsky", "Joseph Weizenbaum", "Herbert Simon"], "a": 2, "explain": "Joseph Weizenbaum described ELIZA in 1966."},
+    {"id": "q32", "topic": "stage-2", "q": "What world did SHRDLU simulate?", "options": ["A world of blocks", "A world of chess pieces", "A world of molecules", "A world of weather maps"], "a": 0, "explain": "SHRDLU followed commands in a virtual blocks world."},
+    {"id": "q33", "topic": "guide", "q": "Which approach learns from rewards for actions?", "options": ["Supervised learning", "Unsupervised learning", "Symbolic inference", "Reinforcement learning"], "a": 3, "explain": "In reinforcement learning an agent receives rewards for its actions."},
+    {"id": "q34", "topic": "guide", "q": "What is overfitting?", "options": ["Good results on new data", "Good training, poor generalization", "Poor results on all data", "Better learning with less data"], "a": 1, "explain": "An overfit model fits training data too closely and performs poorly on new data."},
+    {"id": "q35", "topic": "guide", "q": "What does a classifier usually output?", "options": ["A numerical price estimate", "A newly written story", "A predefined class label", "A cluster of similar items"], "a": 2, "explain": "A classifier assigns an item to one or more predefined classes."},
+    {"id": "q36", "topic": "guide", "q": "What does a text tokenizer do?", "options": ["Splits text into tokens", "Changes neural network weights", "Measures the model error", "Selects a set of labels"], "a": 0, "explain": "A tokenizer turns text into a sequence of tokens."},
+    {"id": "q37", "topic": "guide", "q": "What is a loss function for?", "options": ["Choosing the text size", "Creating new labels", "Storing training examples", "Measuring the model error"], "a": 3, "explain": "A loss function measures how far a prediction is from its target."},
+    {"id": "q38", "topic": "guide", "q": "What does attention do in a transformer?", "options": ["Removes all previous tokens", "Weighs relationships between tokens", "Replaces text with random numbers", "Keeps only the first token"], "a": 1, "explain": "Attention weights information from different positions in a sequence."},
+    {"id": "q39", "topic": "guide", "q": "Which architecture applies filters to image regions?", "options": ["A recurrent network", "A Hopfield network", "A convolutional network", "A generative network"], "a": 2, "explain": "Convolutional networks apply filters to local image regions."},
+    {"id": "q40", "topic": "guide", "q": "What does a GAN generator do?", "options": ["Creates realistic-looking data samples", "Distinguishes real samples from generated ones", "Labels samples with predefined classes", "Measures the accuracy of a classifier"], "a": 0, "explain": "The generator creates synthetic samples resembling the training data."},
+    {"id": "q41", "topic": "guide", "q": "Which method groups similar data without labels?", "options": ["Linear regression", "Classifier training", "Data clustering", "Token prediction"], "a": 2, "explain": "Clustering finds groups of similar items without predefined labels."},
+    {"id": "q42", "topic": "guide", "q": "What is predicting a continuous number called?", "options": ["Classification", "Regression", "Clustering", "Tokenization"], "a": 1, "explain": "Regression predicts a numerical value, such as a price."},
+    {"id": "q43", "topic": "stage-4", "q": "What was the expert system MYCIN designed for?", "options": ["Analyzing chemical spectra", "Playing competitive chess", "Translating scientific texts", "Advising on infection treatment"], "a": 3, "explain": "MYCIN helped select antibiotics for certain bacterial infections."},
+    {"id": "q44", "topic": "guide", "q": "Which logic task cannot a single-layer perceptron solve?", "options": ["Exclusive OR (XOR)", "Logical AND", "Logical OR", "Logical NOT"], "a": 0, "explain": "XOR is not linearly separable, so a single-layer perceptron cannot represent it."},
+    {"id": "q45", "topic": "guide", "q": "What is masked in BERT’s masked language modeling task?", "options": ["Neural network weights", "Input text tokens", "Training file names", "Database answer records"], "a": 1, "explain": "BERT learns to recover selected masked tokens using context."},
+    {"id": "q46", "topic": "guide", "q": "What does a language model’s context window limit?", "options": ["The number of interface colors", "The number of network layers", "The number of training languages", "The number of available tokens"], "a": 3, "explain": "The context window limits how many tokens the model can consider at once."},
+    {"id": "q47", "topic": "guide", "q": "What is a validation set usually used for?", "options": ["Choosing model settings", "Storing original files", "Replacing all examples", "Serving answers to users"], "a": 0, "explain": "A validation set helps select model settings during development."},
+    {"id": "q48", "topic": "guide", "q": "What happens during inference with a trained model?", "options": ["The model gets new weights", "The model creates training labels", "The model makes a prediction", "The model groups the data"], "a": 2, "explain": "During inference a trained model uses its parameters to make a prediction."},
+    {"id": "q49", "topic": "guide", "q": "What does transfer learning mean?", "options": ["Deleting all model weights", "Reusing previously learned features", "Replacing data with random noise", "Choosing new labels at random"], "a": 1, "explain": "Transfer learning reuses knowledge or features from a trained model for a new task."},
+    {"id": "q50", "topic": "stage-2", "q": "Which language did John McCarthy create for list processing?", "options": ["Fortran", "COBOL", "Prolog", "Lisp"], "a": 3, "explain": "John McCarthy developed Lisp for processing lists."}
   ]
 };
 
@@ -2638,7 +2767,7 @@ window.I18N.de = {
     "res_perfect_t": "Fehlerfrei!",
     "res_perfect_x": "Alle fünf Antworten sind richtig — genau das systematische Wissen, das eine Fachkraft braucht.",
     "res_good_t": "Fast geschafft",
-    "res_good_x": "{n} von {total} richtig. Im nächsten Versuch kommen fünf andere Fragen aus dreißig.",
+    "res_good_x": "{n} von {total} richtig. Im nächsten Versuch kommen fünf andere Fragen aus fünfzig.",
     "res_low_t": "Wiederholen lohnt sich",
     "res_low_x": "{n} von {total} richtig. Gehen Sie die Zeitleiste durch und versuchen Sie es erneut — die Fragen werden andere sein.",
     "best_label": "Bestes Ergebnis: {n} von {total}",
@@ -2977,35 +3106,55 @@ window.I18N.de = {
   ],
   quiz: [
     {"id": "q01", "topic": "stage-1", "q": "In welchem Jahr fand die Dartmouth-Konferenz statt — das Ereignis, das gewöhnlich als Beginn der KI als Wissenschaft gilt?", "options": ["1943", "1950", "1956", "1966"], "a": 2, "explain": "Im Sommer 1956 etablierte ein Workshop am Dartmouth College den Begriff „künstliche Intelligenz“, den John McCarthy 1955 in seinem Antrag geprägt hatte."},
-    {"id": "q02", "topic": "stage-1", "q": "Was ist der Turing-Test?", "options": ["Ein Maßstab für die Rechengeschwindigkeit einer Maschine", "Ein Kriterium dafür, dass eine Maschine in einem Textdialog nicht von einem Menschen zu unterscheiden ist", "Ein Turnier für Schachprogramme", "Eine Methode zum Training eines neuronalen Netzes"], "a": 1, "explain": "1950 schlug Turing das Imitationsspiel vor: Eine Person soll Maschine und Mensch anhand ihrer schriftlichen Antworten unterscheiden."},
+    {"id": "q02", "topic": "stage-1", "q": "Was prüft der Turing-Test?", "options": ["Rechengeschwindigkeit der Maschine", "Mensch und Maschine unterscheiden", "Qualität des Schachspiels", "Lerngeschwindigkeit des Netzes"], "a": 1, "explain": "1950 schlug Turing das Imitationsspiel vor: Eine Person soll Maschine und Mensch anhand ihrer schriftlichen Antworten unterscheiden."},
     {"id": "q03", "topic": "stage-2", "q": "Wer entwickelte das Perzeptron, ein frühes trainierbares neuronales Modell?", "options": ["Alan Turing", "Frank Rosenblatt", "John McCarthy", "Marvin Minsky"], "a": 1, "explain": "Frank Rosenblatt entwickelte das Perzeptron 1957–1958."},
     {"id": "q04", "topic": "guide", "q": "Welche 2017 vorgeschlagene Architektur bildet die Grundlage moderner Sprachmodelle?", "options": ["Das rekurrente Netz LSTM", "Das Faltungsnetz", "Der Transformer", "Das generative adversarial network"], "a": 2, "explain": "In „Attention Is All You Need“ (2017) schlugen Forscher von Google den Transformer vor, eine auf Attention aufgebaute Architektur. BERT, GPT und andere moderne Modelle beruhen darauf."},
-    {"id": "q05", "topic": "timeline", "q": "Welche historische Schlussfolgerung wird in dieser Arbeit vertreten?", "options": ["Die Entwicklung verlief ohne Grenzen", "Erwartungen und Grenzen beeinflussten das Interesse an Methoden", "Neuronale Netze ersetzten jede Programmierung", "Die symbolische KI verschwand nach 1956"], "a": 1, "explain": "Die acht Etappen sind das didaktische Schema des Autors. Überzogene Erwartungen und Grenzen beeinflussten das Interesse an Methoden, einen allgemeinen Zyklus gibt es jedoch nicht. Symbolische KI besteht weiter, Transformer gehören zum Deep Learning."},
+    {"id": "q05", "topic": "timeline", "q": "Welche historische Schlussfolgerung wird in dieser Arbeit vertreten?", "options": ["Alle Methoden entwickelten sich ohne größere Grenzen", "Erwartungen und Grenzen prägten das Methodeninteresse", "Neuronale Netze ersetzten sofort alle Programme", "Symbolische Verfahren verschwanden nach Dartmouth"], "a": 1, "explain": "Die acht Etappen sind das didaktische Schema des Autors. Überzogene Erwartungen und Grenzen beeinflussten das Interesse an Methoden, einen allgemeinen Zyklus gibt es jedoch nicht. Symbolische KI besteht weiter, Transformer gehören zum Deep Learning."},
     {"id": "q06", "topic": "stage-1", "q": "Wer prägte den Begriff „künstliche Intelligenz“?", "options": ["Alan Turing", "John McCarthy", "Marvin Minsky", "Allen Newell"], "a": 1, "explain": "Der Begriff erschien 1955 in John McCarthys Antrag für den Dartmouth-Workshop und setzte sich 1956 auf der Konferenz selbst durch."},
     {"id": "q07", "topic": "stage-1", "q": "In welchem Jahr beschrieben McCulloch und Pitts das formale Neuron?", "options": ["1936", "1943", "1950", "1956"], "a": 1, "explain": "1943 schlugen Warren McCulloch und Walter Pitts ein mathematisches Modell des Neurons vor; die Forschung zu neuronalen Netzen wird gewöhnlich auf diesen Aufsatz zurückgeführt."},
     {"id": "q08", "topic": "stage-1", "q": "Wie hieß das 1955–1956 von Newell, Simon und Shaw entwickelte Programm, das Sätze aus den Principia bewies?", "options": ["Logic Theorist", "ELIZA", "DENDRAL", "Shakey"], "a": 0, "explain": "Logic Theorist bewies mehrere Dutzend Sätze aus Whiteheads und Russells Principia — eines der ersten Programme, die Schlussfolgern nachahmten."},
-    {"id": "q09", "topic": "stage-3", "q": "Was bedeutet der Begriff „KI-Winter“?", "options": ["Einen saisonalen Rückgang der Computerverkäufe", "Eine Phase schrumpfender Finanzierung und schwindenden Interesses an KI", "Die Abschaltung aller Forschungslabore", "Ein Verbot der KI-Forschung"], "a": 1, "explain": "Er bezeichnet die Phasen nach überzogenen Erwartungen — Mitte der 1970er und Ende der 1980er Jahre —, in denen Finanzierung und Interesse an KI einbrachen."},
+    {"id": "q09", "topic": "stage-3", "q": "Was bedeutet der Begriff „KI-Winter“?", "options": ["Saisonaler Rückgang der Computerverkäufe", "Sinkende KI-Förderung und Aufmerksamkeit", "Schließung aller Forschungslabore", "Verbot der KI-Forschung"], "a": 1, "explain": "Er bezeichnet die Phasen nach überzogenen Erwartungen — Mitte der 1970er und Ende der 1980er Jahre —, in denen Finanzierung und Interesse an KI einbrachen."},
     {"id": "q10", "topic": "stage-2", "q": "Welches Buch von 1969 analysierte die Grenzen einschichtiger Perzeptrone?", "options": ["„Perceptrons“ von Minsky und Papert", "„Kybernetik“ von Wiener", "„Computing Machinery and Intelligence“ von Turing", "„General System Theory“ von Bertalanffy"], "a": 0, "explain": "Minskys und Paperts „Perceptrons“ analysierte die Grenzen dieser Modellklasse; das nachlassende Interesse hatte mehrere Ursachen."},
     {"id": "q11", "topic": "stage-2", "q": "Wie hieß Weizenbaums Konversationsprogramm, das er 1966 in einem Aufsatz beschrieb?", "options": ["ELIZA", "SHRDLU", "PARRY", "DENDRAL"], "a": 0, "explain": "Eines der ELIZA-Skripte ahmte ein psychotherapeutisches Gespräch nach und formte Antworten anhand von Mustern um."},
-    {"id": "q12", "topic": "stage-4", "q": "Was sind Expertensysteme?", "options": ["Programme, die eine Wissensbasis und Inferenzregeln nutzen", "Neuronale Netze mit Millionen Parametern", "Spracherkennungssysteme", "Schachprogramme"], "a": 0, "explain": "Ein Expertensystem speichert das Wissen von Fachleuten als Wenn-dann-Regeln und erklärt seine Schlüsse, sodass sie prüfbar bleiben."},
+    {"id": "q12", "topic": "stage-4", "q": "Was bildet die Grundlage von Expertensystemen?", "options": ["Eine Wissensbasis und Schlussregeln", "Ein neuronales Netz und Gewichte", "Ein Mikrofon und Spracherkennung", "Eine Suchmaschine und Dokumentindex"], "a": 0, "explain": "Ein Expertensystem speichert das Wissen von Fachleuten als Wenn-dann-Regeln und erklärt seine Schlüsse, sodass sie prüfbar bleiben."},
     {"id": "q13", "topic": "stage-2", "q": "Wofür wurde das Expertensystem DENDRAL entwickelt?", "options": ["Für die Analyse chemischer Spektren", "Für maschinelle Übersetzung", "Für das Schachspiel", "Für die Steuerung eines Roboters"], "a": 0, "explain": "DENDRAL war ein frühes Expertensystem. Es leitete aus Massenspektrometrie-Daten mögliche Molekülstrukturen ab."},
     {"id": "q14", "topic": "stage-5", "q": "Welches System besiegte Garri Kasparow im Wettkampf 1997?", "options": ["Deep Blue", "AlphaGo", "Stockfish", "Watson"], "a": 0, "explain": "IBMs Deep Blue gewann den Wettkampf 3,5:2,5. Der Sieg beruhte auf Brute-Force-Suche und Spezialhardware, nicht auf Lernen."},
     {"id": "q15", "topic": "stage-6", "q": "Welches neuronale Netz gewann 2012 ILSVRC?", "options": ["AlexNet", "ResNet", "VGG-16", "LeNet-5"], "a": 0, "explain": "AlexNet erreichte einen Top-5-Testfehler von 15,3 % gegenüber 26,2 % des Zweitplatzierten: ein Unterschied von 10,9 Prozentpunkten (etwa 11)."},
     {"id": "q16", "topic": "stage-6", "q": "Wie groß war der Abstand beim Top-5-Testfehler zwischen AlexNet und dem Zweitplatzierten bei ILSVRC-2012 in Prozentpunkten?", "options": ["3", "7", "10,9", "20"], "a": 2, "explain": "Bei ILSVRC-2012 erreichte AlexNet einen Top-5-Testfehler von 15,3 % gegenüber 26,2 % des Zweitplatzierten: 10,9 Prozentpunkte (etwa 11). Top-5-Fehler bedeutet, dass die richtige Klasse unter den fünf besten Vorhersagen fehlt."},
     {"id": "q17", "topic": "stage-6", "q": "In welchem Jahr besiegte AlphaGo Lee Sedol?", "options": ["2012", "2014", "2016", "2020"], "a": 2, "explain": "Im März 2016 gewann DeepMinds AlphaGo den Wettkampf gegen Lee Sedol 4:1. 2017 lernte sein Nachfolger AlphaGo Zero das Spiel allein durch Selbstspiel."},
-    {"id": "q18", "topic": "guide", "q": "Worauf beruht der symbolische Ansatz in der KI?", "options": ["Auf Regeln, Logik und Symbolen", "Auf Textstatistik", "Auf biologischen Neuronen", "Auf evolutionärer Selektion"], "a": 0, "explain": "Symbolische KI stellt Wissen als Formeln und Inferenzregeln dar. Ihre Stärke ist die Erklärbarkeit, ihre Schwäche die Brüchigkeit in der realen Welt."},
+    {"id": "q18", "topic": "guide", "q": "Worauf beruht symbolische KI?", "options": ["Symbole und logische Regeln", "Gewichte und numerische Verbindungen", "Beispiele und vorgegebene Kennzeichnungen", "Mutationen und Selektion"], "a": 0, "explain": "Symbolische KI stellt Wissen als Formeln und Inferenzregeln dar. Ihre Stärke ist die Erklärbarkeit, ihre Schwäche die Brüchigkeit in der realen Welt."},
     {"id": "q19", "topic": "scientists", "q": "Wer gilt als „Pate des Deep Learning“?", "options": ["Geoffrey Hinton", "Marvin Minsky", "John McCarthy", "Herbert Simon"], "a": 0, "explain": "Geoffrey Hinton und seine Schüler entwickelten Backpropagation und tiefe Netze in den Jahren, in denen das Feld als Sackgasse galt."},
-    {"id": "q20", "topic": "facts", "q": "Wofür wurde 2024 der Nobelpreis für Physik verliehen?", "options": ["Für Arbeiten zu neuronalen Netzen — an Hopfield und Hinton", "Für Quantencomputer", "Für die Entdeckung von Graphen", "Für Laserforschung"], "a": 0, "explain": "Hopfield und Hinton wurden für grundlegende Entdeckungen und Erfindungen geehrt, die maschinelles Lernen mit künstlichen neuronalen Netzen ermöglichen."},
+    {"id": "q20", "topic": "facts", "q": "Wofür wurde 2024 der Nobelpreis für Physik verliehen?", "options": ["Forschung an künstlichen Neuronennetzen", "Forschung an Quantencomputern", "Forschung zu Grapheneigenschaften", "Forschung zur Laserstrahlung"], "a": 0, "explain": "Hopfield und Hinton wurden für grundlegende Entdeckungen und Erfindungen geehrt, die maschinelles Lernen mit künstlichen neuronalen Netzen ermöglichen."},
     {"id": "q21", "topic": "guide", "q": "Was ist überwachtes Lernen?", "options": ["Lernen aus beschrifteten Beispielen", "Lernen ohne jegliche Daten", "Lernen aus Zufallssignalen", "Manuelles Einstellen jedes Gewichts"], "a": 0, "explain": "Das Modell sieht Eingabe-Antwort-Paare und passt seine Gewichte an, um weniger Fehler zu machen. Bild- und Spracherkennung werden so trainiert."},
-    {"id": "q22", "topic": "guide", "q": "Was ist das Vortrainingsziel eines autoregressiven Sprachmodells vom GPT-Typ?", "options": ["Das nächste Token aus dem Kontext vorhersagen", "Nur zufällig maskierte Token rekonstruieren", "Eine Antwort anhand menschlicher Präferenzwerte auswählen", "Nur eine externe Dokumentdatenbank aktualisieren"], "a": 0, "explain": "Das nächste Token bei gegebenem vorangehendem Kontext vorhersagen. Das ist autoregressives Vortraining; Feintuning und maskierte Modelle nutzen andere Ziele."},
+    {"id": "q22", "topic": "guide", "q": "Was ist das Vortrainingsziel eines autoregressiven Sprachmodells vom GPT-Typ?", "options": ["Das nächste Token im Kontext vorhersagen", "Verdeckte Token aus dem Kontext rekonstruieren", "Antworten nach menschlichen Vorlieben auswählen", "Externe Dokumente für die Suche indexieren"], "a": 0, "explain": "Das nächste Token bei gegebenem vorangehendem Kontext vorhersagen. Das ist autoregressives Vortraining; Feintuning und maskierte Modelle nutzen andere Ziele."},
     {"id": "q23", "topic": "guide", "q": "Was ist eine „Halluzination“ eines Sprachmodells?", "options": ["Eine selbstsichere, aber falsche Antwort", "Ein Stromausfall des Servers", "Ein Übersetzungsfehler in der Oberfläche", "Das Wiederholen der Frage des Nutzers"], "a": 0, "explain": "Eine Halluzination ist plausibler, aber falscher Inhalt. Daten, Training und Generierung können dazu beitragen; Retrieval hilft, garantiert aber keine Wahrheit."},
     {"id": "q24", "topic": "scientists", "q": "Wer gründete 1959 das KI-Projekt am MIT?", "options": ["Marvin Minsky und John McCarthy", "Alan Turing und Claude Shannon", "Allen Newell und Herbert Simon", "Geoffrey Hinton und Yann LeCun"], "a": 0, "explain": "Die Geschichte des MIT schreibt McCarthy und Minsky die Gründung des KI-Projekts 1959 zu — die Grundlage für das spätere AI Lab."},
-    {"id": "q25", "topic": "scientists", "q": "Wofür ist Wiktor Gluschkow bekannt?", "options": ["Für fortgeschrittene Kybernetik und das OGAS-Projekt", "Für die Erfindung von LISP", "Für ELIZA", "Für AlphaGo"], "a": 0, "explain": "Wiktor Gluschkow war einer der Begründer der sowjetischen Kybernetik, Leiter des Instituts für Kybernetik der Ukrainischen SSR und führend an OGAS beteiligt."},
+    {"id": "q25", "topic": "scientists", "q": "Wofür ist Wiktor Gluschkow bekannt?", "options": ["Kybernetik und OGAS weiterentwickelt", "Die Programmiersprache Lisp geschaffen", "Das Dialogprogramm ELIZA entwickelt", "Das Spielsystem AlphaGo geschaffen"], "a": 0, "explain": "Wiktor Gluschkow war einer der Begründer der sowjetischen Kybernetik, Leiter des Instituts für Kybernetik der Ukrainischen SSR und führend an OGAS beteiligt."},
     {"id": "q26", "topic": "stage-7", "q": "Was sagt AlphaFold voraus?", "options": ["Die dreidimensionale Struktur von Proteinen", "Das Wetter für eine Woche", "Den Straßenverkehr", "Den Text des nächsten Aufsatzes"], "a": 0, "explain": "DeepMinds AlphaFold sagt aus der Aminosäuresequenz die 3D-Struktur eines Proteins voraus; bei CASP14 im Jahr 2020 war die Genauigkeit für viele Proteine mit experimentellen Methoden vergleichbar; die AlphaFold2-Methodik erschien 2021 in Nature."},
     {"id": "q27", "topic": "stage-7", "q": "In welchem Jahr erschien GPT-3?", "options": ["2018", "2020", "2022", "2023"], "a": 1, "explain": "GPT-3 erschien 2020 und zeigte, dass ein Modell mit 175 Milliarden Parametern neue Aufgaben ohne Feintuning bewältigen kann."},
     {"id": "q28", "topic": "guide", "q": "Welcher Mechanismus liegt dem Transformer zugrunde?", "options": ["Attention", "Faltung", "Rekursion", "Backpropagation"], "a": 0, "explain": "Attention lässt jedes Wort alle anderen im Satz gewichten, daher lässt sich das Training gut auf GPUs parallelisieren."},
     {"id": "q29", "topic": "stage-6", "q": "Was ist ein GAN?", "options": ["Ein generative adversarial network", "Ein graph-analytisches Netzwerk", "Ein globales Zugangsnetzwerk", "Ein Algorithmusgenerator"], "a": 0, "explain": "Zwei Netze — ein Generator und ein Diskriminator — trainieren gegeneinander. Ian Goodfellow und Kollegen schlugen die Idee 2014 vor."},
-    {"id": "q30", "topic": "timeline", "q": "Wie viele Etappen der KI-Entwicklung nennt die Arbeit?", "options": ["Vier", "Sechs", "Acht", "Zehn"], "a": 2, "explain": "Eine didaktische Periodisierung: Die Grenzen sind ungefähr, die Ansätze bestehen nebeneinander. Öffnen Sie eine Etappe für Ereignisse und Quellen."}
+    {"id": "q30", "topic": "timeline", "q": "Wie viele Etappen der KI-Entwicklung nennt die Arbeit?", "options": ["Vier", "Sechs", "Acht", "Zehn"], "a": 2, "explain": "Eine didaktische Periodisierung: Die Grenzen sind ungefähr, die Ansätze bestehen nebeneinander. Öffnen Sie eine Etappe für Ereignisse und Quellen."},
+    {"id": "q31", "topic": "stage-2", "q": "Wer entwickelte ELIZA?", "options": ["John McCarthy", "Marvin Minsky", "Joseph Weizenbaum", "Herbert Simon"], "a": 2, "explain": "Joseph Weizenbaum beschrieb ELIZA 1966."},
+    {"id": "q32", "topic": "stage-2", "q": "Welche Welt simulierte SHRDLU?", "options": ["Eine Welt aus Blöcken", "Eine Welt aus Schachfiguren", "Eine Welt aus Molekülen", "Eine Welt aus Wetterkarten"], "a": 0, "explain": "SHRDLU verstand Befehle in einer virtuellen Blöckewelt."},
+    {"id": "q33", "topic": "guide", "q": "Welcher Ansatz lernt aus Belohnungen für Aktionen?", "options": ["Überwachtes Lernen", "Unüberwachtes Lernen", "Symbolisches Schließen", "Bestärkendes Lernen"], "a": 3, "explain": "Beim bestärkenden Lernen erhält ein Agent Belohnungen für Aktionen."},
+    {"id": "q34", "topic": "guide", "q": "Was bedeutet Überanpassung?", "options": ["Gute Ergebnisse bei neuen Daten", "Gutes Training, schwache Verallgemeinerung", "Schlechte Ergebnisse bei allen Daten", "Besseres Lernen mit weniger Daten"], "a": 1, "explain": "Ein überangepasstes Modell passt sich den Trainingsdaten zu stark an."},
+    {"id": "q35", "topic": "guide", "q": "Was gibt ein Klassifikator meist aus?", "options": ["Eine numerische Preisschätzung", "Eine neu geschriebene Geschichte", "Ein vorgegebenes Klassenetikett", "Eine Gruppe ähnlicher Objekte"], "a": 2, "explain": "Ein Klassifikator ordnet ein Objekt vorgegebenen Klassen zu."},
+    {"id": "q36", "topic": "guide", "q": "Was macht ein Texttokenisierer?", "options": ["Teilt Text in Token", "Ändert neuronale Netzwerkgewichte", "Misst den Modellfehler", "Wählt eine Menge von Labels"], "a": 0, "explain": "Ein Tokenisierer wandelt Text in eine Folge von Token um."},
+    {"id": "q37", "topic": "guide", "q": "Wozu dient eine Verlustfunktion?", "options": ["Zur Wahl der Textgröße", "Zum Erstellen neuer Labels", "Zum Speichern von Beispielen", "Zum Messen des Modellfehlers"], "a": 3, "explain": "Die Verlustfunktion misst die Abweichung einer Vorhersage vom Ziel."},
+    {"id": "q38", "topic": "guide", "q": "Was macht Attention in einem Transformer?", "options": ["Entfernt alle früheren Token", "Gewichtet Beziehungen zwischen Token", "Ersetzt Text durch Zufallszahlen", "Behält nur das erste Token"], "a": 1, "explain": "Attention gewichtet Informationen aus verschiedenen Positionen einer Folge."},
+    {"id": "q39", "topic": "guide", "q": "Welche Architektur nutzt Filter für Bildbereiche?", "options": ["Ein rekurrentes Netz", "Ein Hopfield-Netz", "Ein neuronales Faltungsnetz", "Ein generatives Netz"], "a": 2, "explain": "Faltungsnetze wenden Filter auf lokale Bildbereiche an."},
+    {"id": "q40", "topic": "guide", "q": "Welche Rolle hat der Generator im GAN?", "options": ["Erzeugt realistisch wirkende Datenbeispiele", "Unterscheidet echte und erzeugte Beispiele", "Beschriftet Beispiele mit festen Klassen", "Misst die Genauigkeit eines Klassifikators"], "a": 0, "explain": "Der Generator erzeugt künstliche Beispiele, die den Trainingsdaten ähneln."},
+    {"id": "q41", "topic": "guide", "q": "Welches Verfahren gruppiert ähnliche Daten ohne Labels?", "options": ["Lineare Regression", "Training eines Klassifikators", "Datenclustering", "Tokenvorhersage"], "a": 2, "explain": "Clustering findet Gruppen ähnlicher Objekte ohne vorgegebene Labels."},
+    {"id": "q42", "topic": "guide", "q": "Wie heißt die Vorhersage eines kontinuierlichen Zahlenwerts?", "options": ["Klassifikation", "Regression", "Clustering", "Tokenisierung"], "a": 1, "explain": "Regression sagt einen Zahlenwert wie einen Preis voraus."},
+    {"id": "q43", "topic": "stage-4", "q": "Wofür wurde das Expertensystem MYCIN entwickelt?", "options": ["Analyse chemischer Spektren", "Spielen von Wettkampfschach", "Übersetzen wissenschaftlicher Texte", "Beratung bei Infektionsbehandlungen"], "a": 3, "explain": "MYCIN half bei der Auswahl von Antibiotika für bestimmte bakterielle Infektionen."},
+    {"id": "q44", "topic": "guide", "q": "Welche Logikaufgabe löst ein einschichtiges Perzeptron nicht?", "options": ["Exklusives Oder (XOR)", "Logisches Und (AND)", "Logisches Oder (OR)", "Logisches Nicht (NOT)"], "a": 0, "explain": "XOR ist nicht linear trennbar und lässt sich mit einem einschichtigen Perzeptron nicht darstellen."},
+    {"id": "q45", "topic": "guide", "q": "Was wird beim Masked Language Modeling von BERT maskiert?", "options": ["Gewichte des neuronalen Netzes", "Token im Eingabetext", "Namen der Trainingsdateien", "Antworten aus einer Datenbank"], "a": 1, "explain": "BERT lernt, ausgewählte maskierte Token aus dem Kontext zu rekonstruieren."},
+    {"id": "q46", "topic": "guide", "q": "Was begrenzt das Kontextfenster eines Sprachmodells?", "options": ["Die Zahl der Oberflächenfarben", "Die Zahl der Netzschichten", "Die Zahl der Trainingssprachen", "Die Zahl verfügbarer Token"], "a": 3, "explain": "Das Kontextfenster begrenzt die Tokenmenge, die das Modell zugleich berücksichtigen kann."},
+    {"id": "q47", "topic": "guide", "q": "Wofür nutzt man meist einen Validierungssatz?", "options": ["Zur Wahl der Modelleinstellungen", "Zum Speichern der Originaldateien", "Zum Ersetzen aller Beispiele", "Zum Beantworten von Nutzerfragen"], "a": 0, "explain": "Ein Validierungssatz hilft bei der Wahl der Modelleinstellungen."},
+    {"id": "q48", "topic": "guide", "q": "Was passiert bei der Inferenz eines trainierten Modells?", "options": ["Das Modell erhält neue Gewichte", "Das Modell erstellt Trainingslabels", "Das Modell gibt eine Vorhersage aus", "Das Modell gruppiert die Daten"], "a": 2, "explain": "Bei der Inferenz nutzt ein trainiertes Modell seine Parameter für eine Vorhersage."},
+    {"id": "q49", "topic": "guide", "q": "Was bedeutet Transfer Learning?", "options": ["Löschen aller Modellgewichte", "Nutzen bereits gelernter Merkmale", "Ersetzen der Daten durch Rauschen", "Zufällige Wahl neuer Labels"], "a": 1, "explain": "Transfer Learning nutzt Wissen oder Merkmale eines trainierten Modells für eine neue Aufgabe."},
+    {"id": "q50", "topic": "stage-2", "q": "Welche Sprache entwickelte John McCarthy zur Listenverarbeitung?", "options": ["Fortran", "COBOL", "Prolog", "Lisp"], "a": 3, "explain": "John McCarthy entwickelte Lisp zur Verarbeitung von Listen."}
   ]
 };
 
@@ -3056,7 +3205,7 @@ window.I18N.pl = {
     "res_perfect_t": "Bezbłędnie!",
     "res_perfect_x": "Wszystkie pięć odpowiedzi poprawne — właśnie takiej systematyczności potrzebuje przyszły specjalista.",
     "res_good_t": "Prawie się udało",
-    "res_good_x": "Poprawne odpowiedzi: {n} z {total}. Kolejna próba to już inne pięć pytań z trzydziestu.",
+    "res_good_x": "Poprawne odpowiedzi: {n} z {total}. Kolejna próba to już inne pięć pytań z pięćdziesięciu.",
     "res_low_t": "Warto powtórzyć",
     "res_low_x": "Poprawne odpowiedzi: {n} z {total}. Przejrzyj chronologię i spróbuj ponownie — pytania będą inne.",
     "best_label": "Najlepszy wynik: {n} z {total}",
@@ -3395,35 +3544,55 @@ window.I18N.pl = {
   ],
   quiz: [
     {"id": "q01", "topic": "stage-1", "q": "W którym roku odbyła się konferencja w Dartmouth, uznawana za początek AI jako dziedziny nauki?", "options": ["1943", "1950", "1956", "1966"], "a": 2, "explain": "Latem 1956 roku na Dartmouth College odbyło się seminarium, które utrwaliło termin „sztuczna inteligencja”, zaproponowany przez Johna McCarthy’ego już we wniosku z 1955 roku."},
-    {"id": "q02", "topic": "stage-1", "q": "Czym jest test Turinga?", "options": ["Pomiar szybkości obliczeń maszyny", "Kryterium nierozróżnialności maszyny od człowieka w rozmowie tekstowej", "Turniej programów szachowych", "Metoda uczenia sieci neuronowej"], "a": 1, "explain": "W 1950 r. Turing zaproponował grę w naśladownictwo: sędzia próbuje odróżnić maszynę od człowieka na podstawie odpowiedzi tekstowych."},
+    {"id": "q02", "topic": "stage-1", "q": "Co sprawdza test Turinga?", "options": ["Szybkość obliczeń maszyny", "Rozróżnianie człowieka i maszyny", "Jakość gry w szachy", "Szybkość uczenia sieci"], "a": 1, "explain": "W 1950 r. Turing zaproponował grę w naśladownictwo: sędzia próbuje odróżnić maszynę od człowieka na podstawie odpowiedzi tekstowych."},
     {"id": "q03", "topic": "stage-2", "q": "Kto stworzył perceptron, jeden z wczesnych uczących się modeli neuronowych?", "options": ["Alan Turing", "Frank Rosenblatt", "John McCarthy", "Marvin Minsky"], "a": 1, "explain": "Perceptron stworzył Frank Rosenblatt w latach 1957–1958."},
     {"id": "q04", "topic": "guide", "q": "Która architektura z 2017 roku leży u podstaw współczesnych modeli językowych?", "options": ["Sieć rekurencyjna LSTM", "Sieć konwolucyjna", "Transformer", "Sieć generatywno-rywalizacyjna"], "a": 2, "explain": "W artykule „Attention Is All You Need” (2017) badacze Google zaproponowali transformer — architekturę opartą na mechanizmie uwagi. Na niej zbudowano BERT, GPT i inne współczesne modele."},
-    {"id": "q05", "topic": "timeline", "q": "Jaki wniosek historyczny jest uzasadniony w tej pracy?", "options": ["Rozwój nie miał ograniczeń", "Oczekiwania i ograniczenia wpływały na zainteresowanie metodami", "Sieci zastąpiły całe programowanie", "AI symboliczna zniknęła po 1956 roku"], "a": 1, "explain": "Osiem etapów to dydaktyczny schemat autora. Oczekiwania i ograniczenia wpływały na zainteresowanie metodami, ale nie tworzą uniwersalnego cyklu. AI symboliczna trwa, a transformery należą do głębokiego uczenia."},
+    {"id": "q05", "topic": "timeline", "q": "Jaki wniosek historyczny jest uzasadniony w tej pracy?", "options": ["Wszystkie metody rozwijały się bez ograniczeń", "Oczekiwania i ograniczenia kształtowały zainteresowanie metodami", "Sieci od razu zastąpiły wszystkie programy", "Metody symboliczne zniknęły po Dartmouth"], "a": 1, "explain": "Osiem etapów to dydaktyczny schemat autora. Oczekiwania i ograniczenia wpływały na zainteresowanie metodami, ale nie tworzą uniwersalnego cyklu. AI symboliczna trwa, a transformery należą do głębokiego uczenia."},
     {"id": "q06", "topic": "stage-1", "q": "Kto wprowadził termin „sztuczna inteligencja”?", "options": ["Alan Turing", "John McCarthy", "Marvin Minsky", "Allen Newell"], "a": 1, "explain": "Termin pojawił się we wniosku Johna McCarthy’ego na seminarium w Dartmouth w 1955 roku i utrwalił się podczas samej konferencji w 1956 roku."},
     {"id": "q07", "topic": "stage-1", "q": "W którym roku McCulloch i Pitts opisali model formalnego neuronu?", "options": ["1936", "1943", "1950", "1956"], "a": 1, "explain": "W 1943 roku Warren McCulloch i Walter Pitts zaproponowali matematyczny model neuronu — od tej pracy zwykle liczy się badania nad sieciami neuronowymi."},
     {"id": "q08", "topic": "stage-1", "q": "Jak nazywał się program Newella, Simona i Shawa opracowany w latach 1955–1956 dowodzący twierdzeń z Principiów?", "options": ["Logic Theorist", "ELIZA", "DENDRAL", "Shakey"], "a": 0, "explain": "Logic Theorist udowodnił kilkadziesiąt twierdzeń z Principiów Whiteheada i Russella — jeden z pierwszych programów naśladujących rozumowanie."},
-    {"id": "q09", "topic": "stage-3", "q": "Co oznacza termin „zima AI”?", "options": ["Sezonowy spadek sprzedaży komputerów", "Okres ograniczenia finansowania i zainteresowania AI", "Zamknięcie wszystkich laboratoriów badawczych", "Zakaz badań nad sztuczną inteligencją"], "a": 1, "explain": "Tak nazywa się okresy po wygórowanych oczekiwaniach — w połowie lat 70. i pod koniec lat 80. — gdy finansowanie i zainteresowanie AI gwałtownie spadały."},
+    {"id": "q09", "topic": "stage-3", "q": "Co oznacza termin „zima AI”?", "options": ["Sezonowy spadek sprzedaży komputerów", "Spadek finansowania i zainteresowania AI", "Zamknięcie wszystkich laboratoriów badawczych", "Zakaz badań nad sztuczną inteligencją"], "a": 1, "explain": "Tak nazywa się okresy po wygórowanych oczekiwaniach — w połowie lat 70. i pod koniec lat 80. — gdy finansowanie i zainteresowanie AI gwałtownie spadały."},
     {"id": "q10", "topic": "stage-2", "q": "Która książka z 1969 roku analizowała ograniczenia perceptronów jednowarstwowych?", "options": ["„Perceptrons” Minsky’ego i Paperta", "„Cybernetyka” Wienera", "„Maszyny liczące i inteligencja” Turinga", "„Ogólna teoria systemów” Bertalanffy’ego"], "a": 0, "explain": "Perceptrons Minsky’ego i Paperta analizowało ograniczenia tej klasy modeli; spadek zainteresowania miał wiele przyczyn."},
     {"id": "q11", "topic": "stage-2", "q": "Jak nazywał się program rozmowny Weizenbauma opisany w artykule z 1966 roku?", "options": ["ELIZA", "SHRDLU", "PARRY", "DENDRAL"], "a": 0, "explain": "Jeden ze skryptów ELIZY naśladował rozmowę z psychoterapeutą, przekształcając wypowiedzi według wzorców."},
-    {"id": "q12", "topic": "stage-4", "q": "Czym są systemy ekspertowe?", "options": ["Programy wykorzystujące bazę wiedzy i reguły wnioskowania", "Sieci neuronowe z milionami parametrów", "Systemy rozpoznawania mowy", "Programy do gry w szachy"], "a": 0, "explain": "System ekspertowy przechowuje wiedzę specjalistów w postaci reguł jeżeli–to i wyjaśnia tok wnioskowania, więc jego wnioski można sprawdzić."},
+    {"id": "q12", "topic": "stage-4", "q": "Co stanowi podstawę systemów ekspertowych?", "options": ["Baza wiedzy i reguły wnioskowania", "Sieć neuronowa i wagi", "Mikrofon i rozpoznawanie mowy", "Wyszukiwarka i indeks dokumentów"], "a": 0, "explain": "System ekspertowy przechowuje wiedzę specjalistów w postaci reguł jeżeli–to i wyjaśnia tok wnioskowania, więc jego wnioski można sprawdzić."},
     {"id": "q13", "topic": "stage-2", "q": "Do czego służył system ekspertowy DENDRAL?", "options": ["Do analizy widm chemicznych", "Do tłumaczenia maszynowego", "Do gry w szachy", "Do sterowania robotem"], "a": 0, "explain": "DENDRAL był wczesnym systemem eksperckim. Na podstawie danych spektrometrii masowej proponował możliwe struktury cząsteczek."},
     {"id": "q14", "topic": "stage-5", "q": "Który system pokonał Garriego Kasparowa w meczu w 1997 roku?", "options": ["Deep Blue", "AlphaGo", "Stockfish", "Watson"], "a": 0, "explain": "Deep Blue firmy IBM wygrał mecz 3,5:2,5. Zwycięstwo dało przeszukiwanie wariantów i specjalizowany sprzęt, a nie uczenie się."},
     {"id": "q15", "topic": "stage-6", "q": "Która sieć neuronowa wygrała ILSVRC w 2012 roku?", "options": ["AlexNet", "ResNet", "VGG-16", "LeNet-5"], "a": 0, "explain": "Błąd testowy top-5 AlexNet wyniósł 15,3% wobec 26,2% drugiego wyniku: różnica 10,9 punktu procentowego (około 11)."},
     {"id": "q16", "topic": "stage-6", "q": "Jaka była różnica błędu testowego top-5 między AlexNet a drugim wynikiem na ILSVRC-2012, w punktach procentowych?", "options": ["3", "7", "10,9", "20"], "a": 2, "explain": "Na ILSVRC-2012 błąd testowy top-5 AlexNet wyniósł 15,3% wobec 26,2% kolejnego wyniku: różnica 10,9 punktu procentowego (około 11). Błąd top-5 oznacza brak właściwej klasy w pięciu najlepszych przewidywaniach."},
     {"id": "q17", "topic": "stage-6", "q": "W którym roku AlphaGo pokonała Lee Sedola?", "options": ["2012", "2014", "2016", "2020"], "a": 2, "explain": "W marcu 2016 roku AlphaGo od DeepMind wygrała mecz z Lee Sedolem 4:1. W 2017 roku jej następca AlphaGo Zero nauczył się gry wyłącznie przez samą grę."},
-    {"id": "q18", "topic": "guide", "q": "Na czym opiera się podejście symboliczne w AI?", "options": ["Na regułach, logice i symbolach", "Na statystyce tekstów", "Na biologicznych neuronach", "Na doborze ewolucyjnym"], "a": 0, "explain": "AI symboliczna opisuje wiedzę formułami i regułami wnioskowania. Jej mocną stroną jest wyjaśnialność, słabą — kruchość w realnym świecie."},
+    {"id": "q18", "topic": "guide", "q": "Na czym opiera się symboliczna AI?", "options": ["Symbole i reguły logiczne", "Wagi i połączenia liczbowe", "Przykłady i gotowe etykiety", "Mutacje i selekcja"], "a": 0, "explain": "AI symboliczna opisuje wiedzę formułami i regułami wnioskowania. Jej mocną stroną jest wyjaśnialność, słabą — kruchość w realnym świecie."},
     {"id": "q19", "topic": "scientists", "q": "Kogo nazywa się „ojcem chrzestnym głębokiego uczenia”?", "options": ["Geoffrey Hinton", "Marvin Minsky", "John McCarthy", "Herbert Simon"], "a": 0, "explain": "Geoffrey Hinton wraz z uczniami rozwijał propagację wsteczną i głębokie sieci w latach, gdy ten kierunek uchodził za ślepy zaułek."},
-    {"id": "q20", "topic": "facts", "q": "Za co w 2024 roku przyznano Nagrodę Nobla w dziedzinie fizyki?", "options": ["Za prace nad sieciami neuronowymi — Hopfieldowi i Hintonowi", "Za obliczenia kwantowe", "Za odkrycie grafenu", "Za badania nad laserami"], "a": 0, "explain": "Hopfielda i Hintona nagrodzono za fundamentalne odkrycia i wynalazki umożliwiające uczenie maszynowe z użyciem sztucznych sieci neuronowych."},
+    {"id": "q20", "topic": "facts", "q": "Za co w 2024 roku przyznano Nagrodę Nobla w dziedzinie fizyki?", "options": ["Za badania nad sztucznymi sieciami neuronowymi", "Za badania nad komputerami kwantowymi", "Za badania nad właściwościami grafenu", "Za badania nad promieniowaniem laserowym"], "a": 0, "explain": "Hopfielda i Hintona nagrodzono za fundamentalne odkrycia i wynalazki umożliwiające uczenie maszynowe z użyciem sztucznych sieci neuronowych."},
     {"id": "q21", "topic": "guide", "q": "Czym jest uczenie z nadzorem?", "options": ["Uczeniem na oznaczonych przykładach", "Uczeniem bez danych", "Uczeniem na losowych sygnałach", "Ręcznym strojeniem wszystkich wag"], "a": 0, "explain": "Model widzi pary wejście–poprawna odpowiedź i dobiera wagi tak, by mylić się rzadziej. Tak uczy się rozpoznawanie obrazów i mowy."},
     {"id": "q22", "topic": "guide", "q": "Jaki jest cel treningu wstępnego autoregresyjnego modelu językowego typu GPT?", "options": ["Przewidzieć następny token z kontekstu", "Odtwarzać tylko losowo zamaskowane tokeny", "Wybrać odpowiedź według ocen preferencji ludzi", "Aktualizować tylko zewnętrzną bazę dokumentów"], "a": 0, "explain": "Przewidywanie następnego tokenu z wcześniejszego kontekstu. To cel pretreningu autoregresyjnego; dostrajanie i modele maskowane używają innych zadań."},
-    {"id": "q23", "topic": "guide", "q": "Czym jest „halucynacja” modelu językowego?", "options": ["Pewna siebie, ale błędna odpowiedź", "Awaria zasilania serwera", "Błąd tłumaczenia interfejsu", "Powtórzenie pytania użytkownika"], "a": 0, "explain": "Halucynacja to wiarygodna w formie, lecz błędna treść. Wpływ mają dane, uczenie i generowanie; wyszukiwanie pomaga, lecz nie gwarantuje prawdy."},
+    {"id": "q23", "topic": "guide", "q": "Czym jest „halucynacja” modelu językowego?", "options": ["Wiarygodna fałszywa odpowiedź", "Awaria zasilania serwera", "Błąd tłumaczenia interfejsu", "Powtórzenie pytania użytkownika"], "a": 0, "explain": "Halucynacja to wiarygodna w formie, lecz błędna treść. Wpływ mają dane, uczenie i generowanie; wyszukiwanie pomaga, lecz nie gwarantuje prawdy."},
     {"id": "q24", "topic": "scientists", "q": "Kto założył projekt badawczy AI w MIT w 1959 roku?", "options": ["Marvin Minsky i John McCarthy", "Alan Turing i Claude Shannon", "Allen Newell i Herbert Simon", "Geoffrey Hinton i Yann LeCun"], "a": 0, "explain": "Według historii MIT McCarthy i Minsky założyli projekt AI w 1959 roku, tworząc podstawę późniejszego laboratorium AI."},
-    {"id": "q25", "topic": "scientists", "q": "Z czego znany jest Wiktor Głuszkow?", "options": ["Rozwijał cybernetykę i projekt OGAS", "Stworzył LISP", "Napisał ELIZA", "Stworzył AlphaGo"], "a": 0, "explain": "Wiktor Głuszkow był jednym z twórców cybernetyki w ZSRR, kierował Instytutem Cybernetyki AN USRR i pracami nad OGAS."},
+    {"id": "q25", "topic": "scientists", "q": "Z czego znany jest Wiktor Głuszkow?", "options": ["Rozwijał cybernetykę i projekt OGAS", "Stworzył język programowania Lisp", "Opracował program dialogowy ELIZA", "Stworzył system gry AlphaGo"], "a": 0, "explain": "Wiktor Głuszkow był jednym z twórców cybernetyki w ZSRR, kierował Instytutem Cybernetyki AN USRR i pracami nad OGAS."},
     {"id": "q26", "topic": "stage-7", "q": "Co przewiduje AlphaFold?", "options": ["Trójwymiarową strukturę białek", "Pogodę na tydzień", "Natężenie ruchu drogowego", "Tekst następnego artykułu"], "a": 0, "explain": "AlphaFold od DeepMind przewiduje strukturę przestrzenną białka na podstawie sekwencji aminokwasów; w CASP14 w 2020 roku dokładność dla wielu białek była porównywalna z metodami eksperymentalnymi, a opis AlphaFold2 opublikowano w Nature w 2021 roku."},
     {"id": "q27", "topic": "stage-7", "q": "W którym roku ukazał się model GPT-3?", "options": ["2018", "2020", "2022", "2023"], "a": 1, "explain": "GPT-3 pojawił się w 2020 roku i pokazał, że model ze 175 miliardami parametrów radzi sobie z nowymi zadaniami bez dostrajania."},
     {"id": "q28", "topic": "guide", "q": "Na jakim mechanizmie opiera się transformer?", "options": ["Uwaga (attention)", "Konwolucja", "Rekurencja", "Propagacja wsteczna"], "a": 0, "explain": "Mechanizm uwagi pozwala każdemu słowu brać pod uwagę wszystkie pozostałe w zdaniu, dzięki czemu uczenie dobrze się równolegli na kartach graficznych."},
     {"id": "q29", "topic": "stage-6", "q": "Czym jest GAN?", "options": ["Generatywno-rywalizacyjną siecią neuronową", "Siecią grafowo-analityczną", "Globalną siecią dostępu", "Generatorem algorytmów"], "a": 0, "explain": "Dwie sieci — generator i dyskryminator — uczą się przeciwko sobie. Pomysł zaproponował Ian Goodfellow z zespołem w 2014 roku."},
-    {"id": "q30", "topic": "timeline", "q": "Ile etapów rozwoju AI wyodrębniono w badaniu?", "options": ["Cztery", "Sześć", "Osiem", "Dziesięć"], "a": 2, "explain": "Podział dydaktyczny: granice są umowne, a podejścia współistnieją. Otwórz etap, aby zobaczyć wydarzenia i źródła."}
+    {"id": "q30", "topic": "timeline", "q": "Ile etapów rozwoju AI wyodrębniono w badaniu?", "options": ["Cztery", "Sześć", "Osiem", "Dziesięć"], "a": 2, "explain": "Podział dydaktyczny: granice są umowne, a podejścia współistnieją. Otwórz etap, aby zobaczyć wydarzenia i źródła."},
+    {"id": "q31", "topic": "stage-2", "q": "Kto stworzył program ELIZA?", "options": ["John McCarthy", "Marvin Minsky", "Joseph Weizenbaum", "Herbert Simon"], "a": 2, "explain": "Joseph Weizenbaum opisał ELIZĘ w 1966 roku."},
+    {"id": "q32", "topic": "stage-2", "q": "Jaki świat symulował program SHRDLU?", "options": ["Świat geometrycznych klocków", "Świat figur szachowych", "Świat chemicznych cząsteczek", "Świat map pogodowych"], "a": 0, "explain": "SHRDLU wykonywał polecenia w wirtualnym świecie klocków."},
+    {"id": "q33", "topic": "guide", "q": "Które podejście uczy się z nagród za działania?", "options": ["Uczenie nadzorowane", "Uczenie nienadzorowane", "Wnioskowanie symboliczne", "Uczenie ze wzmocnieniem"], "a": 3, "explain": "W uczeniu ze wzmocnieniem agent otrzymuje nagrody za działania."},
+    {"id": "q34", "topic": "guide", "q": "Czym jest przeuczenie modelu?", "options": ["Dobre wyniki na nowych danych", "Dobry trening, słabe uogólnianie", "Słabe wyniki na wszystkich danych", "Lepsza nauka na mniejszych danych"], "a": 1, "explain": "Przeuczony model zbyt dobrze dopasowuje się do danych treningowych i gorzej działa na nowych."},
+    {"id": "q35", "topic": "guide", "q": "Co zwykle zwraca klasyfikator?", "options": ["Liczbową prognozę ceny", "Nowo napisaną historię", "Etykietę ustalonej klasy", "Grupę podobnych obiektów"], "a": 2, "explain": "Klasyfikator przypisuje obiekt do jednej lub kilku ustalonych klas."},
+    {"id": "q36", "topic": "guide", "q": "Co robi tokenizer tekstu?", "options": ["Dzieli tekst na tokeny", "Zmienia wagi sieci neuronowej", "Mierzy błąd modelu", "Wybiera zestaw etykiet"], "a": 0, "explain": "Tokenizer zamienia tekst na sekwencję tokenów."},
+    {"id": "q37", "topic": "guide", "q": "Do czego służy funkcja straty?", "options": ["Do wyboru rozmiaru tekstu", "Do tworzenia nowych etykiet", "Do zapisywania przykładów", "Do pomiaru błędu modelu"], "a": 3, "explain": "Funkcja straty mierzy różnicę między przewidywaniem a celem."},
+    {"id": "q38", "topic": "guide", "q": "Co robi mechanizm uwagi w transformerze?", "options": ["Usuwa wszystkie wcześniejsze tokeny", "Waży relacje między tokenami", "Zastępuje tekst losowymi liczbami", "Zachowuje tylko pierwszy token"], "a": 1, "explain": "Uwaga waży informacje z różnych pozycji sekwencji."},
+    {"id": "q39", "topic": "guide", "q": "Która architektura stosuje filtry do fragmentów obrazu?", "options": ["Sieć rekurencyjna", "Sieć Hopfielda", "Sieć konwolucyjna", "Sieć generatywna"], "a": 2, "explain": "Sieci konwolucyjne stosują filtry do lokalnych obszarów obrazu."},
+    {"id": "q40", "topic": "guide", "q": "Jaką rolę pełni generator w GAN?", "options": ["Tworzy realistycznie wyglądające próbki", "Odróżnia próbki prawdziwe od nowych", "Oznacza próbki gotowymi klasami", "Mierzy dokładność klasyfikatora"], "a": 0, "explain": "Generator tworzy sztuczne próbki podobne do danych treningowych."},
+    {"id": "q41", "topic": "guide", "q": "Która metoda grupuje dane bez etykiet?", "options": ["Regresja liniowa", "Trening klasyfikatora", "Klasteryzacja danych", "Przewidywanie tokenu"], "a": 2, "explain": "Klasteryzacja znajduje grupy podobnych obiektów bez gotowych etykiet."},
+    {"id": "q42", "topic": "guide", "q": "Jak nazywa się przewidywanie wartości ciągłej?", "options": ["Klasyfikacja", "Regresja", "Klasteryzacja", "Tokenizacja"], "a": 1, "explain": "Regresja przewiduje wartość liczbową, na przykład cenę."},
+    {"id": "q43", "topic": "stage-4", "q": "Do czego powstał system ekspertowy MYCIN?", "options": ["Analizy widm chemicznych", "Gry w szachy zawodowe", "Tłumaczenia tekstów naukowych", "Doradzania w leczeniu infekcji"], "a": 3, "explain": "MYCIN pomagał wybierać antybiotyki przy niektórych infekcjach bakteryjnych."},
+    {"id": "q44", "topic": "guide", "q": "Którego zadania logicznego nie rozwiąże perceptron jednowarstwowy?", "options": ["Alternatywy wykluczającej (XOR)", "Koniunkcji logicznej (AND)", "Alternatywy logicznej (OR)", "Negacji logicznej (NOT)"], "a": 0, "explain": "XOR nie jest liniowo separowalne, więc pojedynczy perceptron go nie reprezentuje."},
+    {"id": "q45", "topic": "guide", "q": "Co jest ukrywane w zadaniu masked language modeling BERT-a?", "options": ["Wagi sieci neuronowej", "Tokeny tekstu wejściowego", "Nazwy plików treningowych", "Odpowiedzi z bazy danych"], "a": 1, "explain": "BERT uczy się odtwarzać wybrane ukryte tokeny z kontekstu."},
+    {"id": "q46", "topic": "guide", "q": "Co ogranicza okno kontekstu modelu językowego?", "options": ["Liczbę kolorów interfejsu", "Liczbę warstw sieci", "Liczbę języków treningu", "Liczbę dostępnych tokenów"], "a": 3, "explain": "Okno kontekstu ogranicza liczbę tokenów dostępnych jednocześnie modelowi."},
+    {"id": "q47", "topic": "guide", "q": "Do czego zwykle służy zbiór walidacyjny?", "options": ["Do wyboru ustawień modelu", "Do zapisu plików źródłowych", "Do zastąpienia wszystkich przykładów", "Do udzielania odpowiedzi użytkownikom"], "a": 0, "explain": "Zbiór walidacyjny pomaga wybierać ustawienia modelu podczas prac."},
+    {"id": "q48", "topic": "guide", "q": "Co dzieje się podczas inferencji wytrenowanego modelu?", "options": ["Model otrzymuje nowe wagi", "Model tworzy etykiety treningowe", "Model podaje przewidywanie", "Model grupuje dane"], "a": 2, "explain": "Podczas inferencji wytrenowany model używa parametrów do przewidywania."},
+    {"id": "q49", "topic": "guide", "q": "Co oznacza uczenie transferowe?", "options": ["Usuwanie wszystkich wag modelu", "Wykorzystanie wcześniej poznanych cech", "Zastępowanie danych losowym szumem", "Losowy wybór nowych etykiet"], "a": 1, "explain": "Uczenie transferowe wykorzystuje wiedzę lub cechy modelu w nowym zadaniu."},
+    {"id": "q50", "topic": "stage-2", "q": "Jaki język stworzył John McCarthy do przetwarzania list?", "options": ["Fortran", "COBOL", "Prolog", "Lisp"], "a": 3, "explain": "John McCarthy opracował Lisp do przetwarzania list."}
   ]
 };
 
@@ -3474,7 +3643,7 @@ window.I18N.zh = {
     "res_perfect_t": "完美！",
     "res_perfect_x": "五道题全部答对，这正是未来专业人才需要的系统性。",
     "res_good_t": "差一点就成功",
-    "res_good_x": "答对 {n} / {total} 题。下一轮将从30道题中换另外五道。",
+    "res_good_x": "答对 {n} / {total} 题。下一轮将从50道题中换另外五道。",
     "res_low_t": "值得复习",
     "res_low_x": "答对 {n} / {total} 题。请浏览时间轴后再试，题目会换新的。",
     "best_label": "最好成绩：{n}/{total}",
@@ -3813,35 +3982,55 @@ window.I18N.zh = {
   ],
   quiz: [
     {"id": "q01", "topic": "stage-1", "q": "通常被视为人工智能学科起点的达特茅斯会议在哪一年举行？", "options": ["1943", "1950", "1956", "1966"], "a": 2, "explain": "1956年夏天，达特茅斯学院的研讨会让“人工智能”这一术语固定下来，该词由约翰·麦卡锡在1955年的提案中提出。"},
-    {"id": "q02", "topic": "stage-1", "q": "什么是图灵测试？", "options": ["检验机器的运算速度", "判断机器在文字对话中能否与人类无法区分的标准", "国际象棋程序比赛", "训练神经网络的方法"], "a": 1, "explain": "1950 年，图灵提出模仿游戏：评判者尝试根据文字回答区分机器和人。"},
+    {"id": "q02", "topic": "stage-1", "q": "图灵测试检验什么？", "options": ["机器的计算速度", "人与机器的可区分性", "国际象棋的水平", "网络的训练速度"], "a": 1, "explain": "1950 年，图灵提出模仿游戏：评判者尝试根据文字回答区分机器和人。"},
     {"id": "q03", "topic": "stage-2", "q": "谁创造了早期可训练神经模型之一——感知机？", "options": ["艾伦·图灵", "弗兰克·罗森布拉特", "约翰·麦卡锡", "马文·明斯基"], "a": 1, "explain": "感知机由弗兰克·罗森布拉特于 1957—1958 年发明。"},
-    {"id": "q04", "topic": "guide", "q": "2017年提出的哪种架构奠定了现代语言模型的基础？", "options": ["LSTM 循环网络", "卷积网络", "Transformer 变换器", "生成对抗网络"], "a": 2, "explain": "在2017年的论文《Attention Is All You Need》中，谷歌研究者提出了基于注意力机制的 Transformer 架构。BERT、GPT 等现代模型都建立在它之上。"},
-    {"id": "q05", "topic": "timeline", "q": "本研究支持哪项历史结论？", "options": ["发展没有局限", "期望与局限影响了对研究方法的兴趣", "神经网络完全取代了编程", "符号人工智能在1956年后消失了"], "a": 1, "explain": "八个阶段是作者采用的教学框架。期望与局限会影响研究兴趣，但并不存在普遍适用的循环。符号人工智能仍在发展，Transformer 属于深度学习。"},
+    {"id": "q04", "topic": "guide", "q": "2017年提出的哪种架构奠定了现代语言模型的基础？", "options": ["长短期记忆网络", "卷积神经网络", "变换器网络架构", "生成对抗网络"], "a": 2, "explain": "在2017年的论文《Attention Is All You Need》中，谷歌研究者提出了基于注意力机制的 Transformer 架构。BERT、GPT 等现代模型都建立在它之上。"},
+    {"id": "q05", "topic": "timeline", "q": "本研究支持哪项历史结论？", "options": ["所有方法的发展都没有明显限制", "期待和限制影响了人们对方法的兴趣", "神经网络立即取代了所有程序", "符号方法在达特茅斯会议后消失"], "a": 1, "explain": "八个阶段是作者采用的教学框架。期望与局限会影响研究兴趣，但并不存在普遍适用的循环。符号人工智能仍在发展，Transformer 属于深度学习。"},
     {"id": "q06", "topic": "stage-1", "q": "“人工智能”这一术语是谁提出的？", "options": ["艾伦·图灵", "约翰·麦卡锡", "马文·明斯基", "艾伦·纽厄尔"], "a": 1, "explain": "该术语出现在约翰·麦卡锡1955年提交的达特茅斯研讨会提案中，并在1956年的会议上固定下来。"},
     {"id": "q07", "topic": "stage-1", "q": "麦卡洛克和皮茨在哪一年提出了形式神经元模型？", "options": ["1936", "1943", "1950", "1956"], "a": 1, "explain": "1943年，沃伦·麦卡洛克和沃尔特·皮茨提出了神经元的数学模型，神经网络研究通常从这篇工作算起。"},
-    {"id": "q08", "topic": "stage-1", "q": "纽厄尔、西蒙和肖于1955–1956年开发的证明《数学原理》定理的程序叫什么？", "options": ["Logic Theorist", "ELIZA", "DENDRAL", "Shakey"], "a": 0, "explain": "Logic Theorist 证明了怀特海与罗素《数学原理》中的几十条定理，是最早模仿推理的程序之一。"},
-    {"id": "q09", "topic": "stage-3", "q": "“人工智能寒冬”指的是什么？", "options": ["计算机销售的季节性下滑", "人工智能经费与关注度大幅缩减的时期", "所有研究实验室停摆", "禁止人工智能研究"], "a": 1, "explain": "这个词指过高期望之后的时期，即20世纪70年代中期和80年代末，当时经费与关注度都急剧下降。"},
+    {"id": "q08", "topic": "stage-1", "q": "纽厄尔、西蒙和肖于1955–1956年开发的证明《数学原理》定理的程序叫什么？", "options": ["逻辑理论家程序", "伊莉莎对话程序", "丹德拉尔专家系统", "夏基机器人系统"], "a": 0, "explain": "Logic Theorist 由纽厄尔、西蒙和肖在1955至1956年间开发。"},
+    {"id": "q09", "topic": "stage-3", "q": "“人工智能寒冬”指的是什么？", "options": ["电脑销售的季节性下降", "人工智能经费和关注度下降", "所有研究实验室被关闭", "人工智能研究受到禁止"], "a": 1, "explain": "这个词指过高期望之后的时期，即20世纪70年代中期和80年代末，当时经费与关注度都急剧下降。"},
     {"id": "q10", "topic": "stage-2", "q": "1969年的哪本书分析了单层感知机的局限？", "options": ["明斯基与佩珀特的《感知机》", "维纳的《控制论》", "图灵的《计算机器与智能》", "贝塔朗菲的《一般系统论》"], "a": 0, "explain": "明斯基与佩珀特的《感知机》分析了这类模型的局限；研究兴趣下降有多方面原因。"},
     {"id": "q11", "topic": "stage-2", "q": "魏泽鲍姆在1966年论文中描述的对话程序叫什么？", "options": ["ELIZA", "SHRDLU", "PARRY", "DENDRAL"], "a": 0, "explain": "ELIZA 的一种脚本按模板改写用户输入，模仿心理治疗对话。"},
-    {"id": "q12", "topic": "stage-4", "q": "什么是专家系统？", "options": ["使用知识库和推理规则的程序", "拥有数百万参数的神经网络", "语音识别系统", "国际象棋程序"], "a": 0, "explain": "专家系统以“如果—那么”规则的形式保存专家知识，并能解释推理过程，因此结论可以被检验。"},
+    {"id": "q12", "topic": "stage-4", "q": "专家系统的基础是什么？", "options": ["知识库与推理规则", "神经网络与权重", "麦克风与语音识别", "搜索引擎与文档索引"], "a": 0, "explain": "专家系统以“如果—那么”规则的形式保存专家知识，并能解释推理过程，因此结论可以被检验。"},
     {"id": "q13", "topic": "stage-2", "q": "DENDRAL 专家系统是用来做什么的？", "options": ["分析化学光谱", "机器翻译", "下国际象棋", "控制机器人"], "a": 0, "explain": "DENDRAL 是早期专家系统之一。它根据质谱数据提出可能的分子结构。"},
     {"id": "q14", "topic": "stage-5", "q": "1997年哪套系统击败了加里·卡斯帕罗夫？", "options": ["Deep Blue", "AlphaGo", "Stockfish", "Watson"], "a": 0, "explain": "IBM 的 Deep Blue 以3.5比2.5赢下比赛。胜利靠的是穷举搜索和专用硬件，而不是学习。"},
     {"id": "q15", "topic": "stage-6", "q": "哪个神经网络赢得了2012年 ILSVRC 比赛？", "options": ["AlexNet", "ResNet", "VGG-16", "LeNet-5"], "a": 0, "explain": "AlexNet 的 top-5 测试错误率为15.3%，第二名为26.2%，相差10.9个百分点（约11）。"},
     {"id": "q16", "topic": "stage-6", "q": "在 ILSVRC-2012 中，AlexNet 与第二名的 top-5 测试错误率相差多少个百分点？", "options": ["3", "7", "10.9", "20"], "a": 2, "explain": "在 ILSVRC-2012 中，AlexNet 的 top-5 测试错误率为15.3%，第二名为26.2%，相差10.9个百分点（约11）。Top-5 错误指正确类别未出现在前五个预测中。"},
     {"id": "q17", "topic": "stage-6", "q": "AlphaGo 在哪一年击败李世石？", "options": ["2012", "2014", "2016", "2020"], "a": 2, "explain": "2016年3月，DeepMind 的 AlphaGo 以4比1战胜李世石。2017年，其后继者 AlphaGo Zero 仅靠自我对弈就学会了围棋。"},
-    {"id": "q18", "topic": "guide", "q": "人工智能的符号主义方法建立在什么之上？", "options": ["规则、逻辑与符号", "文本统计", "生物神经元", "进化选择"], "a": 0, "explain": "符号主义人工智能用公式和推理规则表示知识。它的优点是易于解释，缺点是在现实世界中很脆弱。"},
+    {"id": "q18", "topic": "guide", "q": "符号人工智能基于什么？", "options": ["符号和逻辑规则", "权重和数值连接", "样本和预设标签", "变异和选择"], "a": 0, "explain": "符号主义人工智能用公式和推理规则表示知识。它的优点是易于解释，缺点是在现实世界中很脆弱。"},
     {"id": "q19", "topic": "scientists", "q": "谁被称为“深度学习之父”？", "options": ["杰弗里·辛顿", "马文·明斯基", "约翰·麦卡锡", "赫伯特·西蒙"], "a": 0, "explain": "在深度学习被视为死路的那些年里，杰弗里·辛顿和学生坚持发展反向传播与深层网络。"},
-    {"id": "q20", "topic": "facts", "q": "2024年诺贝尔物理学奖授予了什么工作？", "options": ["神经网络研究，授予霍普菲尔德与辛顿", "量子计算", "石墨烯的发现", "激光研究"], "a": 0, "explain": "霍普菲尔德与辛顿因使人工神经网络机器学习成为可能的基础性发现和发明获奖。"},
+    {"id": "q20", "topic": "facts", "q": "2024年诺贝尔物理学奖授予了什么工作？", "options": ["研究人工神经网络", "研究量子计算机", "研究石墨烯的性质", "研究激光辐射"], "a": 0, "explain": "霍普菲尔德与辛顿因使人工神经网络机器学习成为可能的基础性发现和发明获奖。"},
     {"id": "q21", "topic": "guide", "q": "什么是有监督学习？", "options": ["在带标签的样本上学习", "没有任何数据的学习", "在随机信号上学习", "手工调节所有权重"], "a": 0, "explain": "模型看到输入与正确答案的配对，并调整权重以减少错误。图像与语音识别就是这样训练的。"},
-    {"id": "q22", "topic": "guide", "q": "GPT 类自回归语言模型的预训练目标是什么？", "options": ["根据上下文预测下一个 token", "仅恢复随机遮盖的 token", "按人类偏好评分选择回答", "仅更新外部文档数据库"], "a": 0, "explain": "根据前文预测下一个 token。这是自回归预训练目标；微调与掩码模型可使用其他目标。"},
+    {"id": "q22", "topic": "guide", "q": "GPT 类自回归语言模型的预训练目标是什么？", "options": ["按上下文预测下一词元", "还原随机遮住的词元", "根据人类偏好选答案", "设置外部文档数据库"], "a": 0, "explain": "根据前文预测下一个 token。这是自回归预训练目标；微调与掩码模型可使用其他目标。"},
     {"id": "q23", "topic": "guide", "q": "语言模型的“幻觉”指什么？", "options": ["自信却错误的回答", "服务器断电", "界面翻译错误", "重复用户的问题"], "a": 0, "explain": "幻觉是看似合理但错误的内容，可能与数据、训练和生成有关；检索有帮助，但不能保证真实性。"},
     {"id": "q24", "topic": "scientists", "q": "谁于1959年在麻省理工学院创立了人工智能研究项目？", "options": ["马文·明斯基与约翰·麦卡锡", "艾伦·图灵与克劳德·香农", "艾伦·纽厄尔与赫伯特·西蒙", "杰弗里·辛顿与杨立昆"], "a": 0, "explain": "据麻省理工学院历史资料，麦卡锡与明斯基于1959年创立了人工智能研究项目，为后来的人工智能实验室奠定基础。"},
-    {"id": "q25", "topic": "scientists", "q": "维克托·格卢什科夫以什么闻名？", "options": ["推动控制论与 OGAS 项目", "创造了 LISP 语言", "编写了 ELIZA", "创造了 AlphaGo"], "a": 0, "explain": "维克托·格卢什科夫是苏联控制论奠基人之一，领导乌克兰苏维埃社会主义共和国科学院控制论研究所及 OGAS 工作。"},
+    {"id": "q25", "topic": "scientists", "q": "维克托·格卢什科夫以什么闻名？", "options": ["发展控制论与 OGAS 项目", "创造 Lisp 编程语言", "开发 ELIZA 对话程序", "创建 AlphaGo 博弈系统"], "a": 0, "explain": "维克托·格卢什科夫是苏联控制论奠基人之一，领导乌克兰苏维埃社会主义共和国科学院控制论研究所及 OGAS 工作。"},
     {"id": "q26", "topic": "stage-7", "q": "AlphaFold 预测什么？", "options": ["蛋白质的三维结构", "一周的天气", "道路交通流量", "下一篇论文的正文"], "a": 0, "explain": "DeepMind 的 AlphaFold 能根据氨基酸序列预测蛋白质的三维结构，在2020年的CASP14评估中，对许多蛋白质的预测精度可与实验方法相比，AlphaFold2的方法于2021年发表于《自然》。"},
     {"id": "q27", "topic": "stage-7", "q": "GPT-3 在哪一年发布？", "options": ["2018", "2020", "2022", "2023"], "a": 1, "explain": "GPT-3 于2020年发布，证明拥有1750亿参数的模型无需微调就能应对新任务。"},
     {"id": "q28", "topic": "guide", "q": "Transformer 建立在什么机制之上？", "options": ["注意力机制", "卷积", "递归", "反向传播"], "a": 0, "explain": "注意力机制让每个词都能顾及句子中的所有其他词，因此训练可以在显卡上高度并行。"},
     {"id": "q29", "topic": "stage-6", "q": "什么是 GAN？", "options": ["生成对抗网络", "图分析网络", "全球接入网络", "算法生成器"], "a": 0, "explain": "生成器与判别器两个网络互相对抗训练。这个想法由伊恩·古德费洛等人在2014年提出。"},
-    {"id": "q30", "topic": "timeline", "q": "研究划分了人工智能发展的几个阶段？", "options": ["四个", "六个", "八个", "十个"], "a": 2, "explain": "这是教学用的阶段划分：边界并非绝对，各种方法并行发展。展开阶段可查看事件和来源。"}
+    {"id": "q30", "topic": "timeline", "q": "研究划分了人工智能发展的几个阶段？", "options": ["四个", "六个", "八个", "十个"], "a": 2, "explain": "这是教学用的阶段划分：边界并非绝对，各种方法并行发展。展开阶段可查看事件和来源。"},
+    {"id": "q31", "topic": "stage-2", "q": "谁创建了 ELIZA？", "options": ["约翰·麦卡锡", "马文·明斯基", "约瑟夫·魏岑鲍姆", "赫伯特·西蒙"], "a": 2, "explain": "约瑟夫·魏岑鲍姆于1966年介绍了 ELIZA。"},
+    {"id": "q32", "topic": "stage-2", "q": "SHRDLU 模拟了什么世界？", "options": ["几何积木世界", "国际象棋世界", "化学分子世界", "天气地图世界"], "a": 0, "explain": "SHRDLU 能在虚拟积木世界中执行命令。"},
+    {"id": "q33", "topic": "guide", "q": "哪种方法从行动奖励中学习？", "options": ["监督学习", "无监督学习", "符号推理", "强化学习"], "a": 3, "explain": "强化学习中的智能体会因行动获得奖励。"},
+    {"id": "q34", "topic": "guide", "q": "模型过拟合是什么意思？", "options": ["在新数据上表现良好", "训练良好但泛化较差", "在所有数据上表现差", "数据越少学习越好"], "a": 1, "explain": "过拟合的模型过度适应训练数据，在新数据上表现较差。"},
+    {"id": "q35", "topic": "guide", "q": "分类器通常输出什么？", "options": ["价格的数值预测", "新写出的故事", "预先定义的类别标签", "一组相似对象"], "a": 2, "explain": "分类器把对象分配到一个或多个预先定义的类别。"},
+    {"id": "q36", "topic": "guide", "q": "文本分词器做什么？", "options": ["将文本拆分成词元", "改变神经网络权重", "测量模型的误差", "选择一组标签"], "a": 0, "explain": "分词器将文本转换为词元序列。"},
+    {"id": "q37", "topic": "guide", "q": "损失函数有什么用途？", "options": ["选择文本的大小", "创建新的标签", "保存训练样本", "衡量模型的误差"], "a": 3, "explain": "损失函数衡量预测结果与目标之间的差异。"},
+    {"id": "q38", "topic": "guide", "q": "Transformer 中的注意力机制做什么？", "options": ["删除所有之前的词元", "衡量词元之间的关系", "用随机数替换文本", "只保留第一个词元"], "a": 1, "explain": "注意力机制对序列中不同位置的信息赋予权重。"},
+    {"id": "q39", "topic": "guide", "q": "哪种架构使用滤波器处理图像区域？", "options": ["循环神经网络", "霍普菲尔德网络", "卷积神经网络", "生成神经网络"], "a": 2, "explain": "卷积神经网络使用滤波器处理图像的局部区域。"},
+    {"id": "q40", "topic": "guide", "q": "GAN 中的生成器做什么？", "options": ["创建类似真实数据的样本", "区分真实和生成的样本", "为样本标注预设类别", "测量分类器的准确率"], "a": 0, "explain": "生成器创建类似训练数据的合成样本。"},
+    {"id": "q41", "topic": "guide", "q": "哪种方法在没有标签时对相似数据分组？", "options": ["线性回归", "训练分类器", "数据聚类", "预测词元"], "a": 2, "explain": "聚类在没有预设标签时寻找相似对象的组。"},
+    {"id": "q42", "topic": "guide", "q": "预测连续数值的任务叫什么？", "options": ["分类", "回归", "聚类", "分词"], "a": 1, "explain": "回归预测价格等数值。"},
+    {"id": "q43", "topic": "stage-4", "q": "专家系统 MYCIN 是为了解决什么？", "options": ["分析化学光谱", "参加国际象棋比赛", "翻译科学文本", "建议感染治疗方案"], "a": 3, "explain": "MYCIN 帮助为某些细菌感染选择抗生素。"},
+    {"id": "q44", "topic": "guide", "q": "单层感知机无法解决哪种逻辑任务？", "options": ["异或运算（XOR）", "逻辑与运算（AND）", "逻辑或运算（OR）", "逻辑非运算（NOT）"], "a": 0, "explain": "异或问题无法线性分割，因此单层感知机无法表示它。"},
+    {"id": "q45", "topic": "guide", "q": "BERT 的掩码语言建模任务会遮住什么？", "options": ["神经网络权重", "输入文本中的词元", "训练文件的名称", "数据库中的答案"], "a": 1, "explain": "BERT 学习根据上下文还原选中的被遮盖词元。"},
+    {"id": "q46", "topic": "guide", "q": "语言模型的上下文窗口限制什么？", "options": ["界面的颜色数量", "网络的层数", "训练的语言数量", "可用的词元数量"], "a": 3, "explain": "上下文窗口限制模型一次能处理的词元数量。"},
+    {"id": "q47", "topic": "guide", "q": "验证集通常用于什么？", "options": ["选择模型的设置", "保存原始文件", "替换所有样本", "向用户提供答案"], "a": 0, "explain": "验证集用于在开发时选择模型设置。"},
+    {"id": "q48", "topic": "guide", "q": "训练好的模型在推理时做什么？", "options": ["模型获得新的权重", "模型创建训练标签", "模型给出预测结果", "模型对数据进行分组"], "a": 2, "explain": "推理时，训练好的模型使用已有参数进行预测。"},
+    {"id": "q49", "topic": "guide", "q": "迁移学习是什么意思？", "options": ["删除模型的所有权重", "使用之前学到的特征", "用随机噪声替换数据", "随机选择新的标签"], "a": 1, "explain": "迁移学习将已训练模型的知识或特征用于新任务。"},
+    {"id": "q50", "topic": "stage-2", "q": "约翰·麦卡锡为处理列表开发了哪种语言？", "options": ["Fortran", "COBOL", "Prolog", "Lisp"], "a": 3, "explain": "约翰·麦卡锡开发了用于处理列表的 Lisp。"}
   ]
 };
 
@@ -4255,8 +4444,7 @@ window.I18N.zh = {
     return arr;
   }
 
-  /* Новая попытка: пять вопросов из тридцати. Вопросы прошлой попытки
-     в неё не попадают — остаются двадцать пять, из них и выбираем. */
+  /* Новая попытка берёт пять вопросов из банка без вопросов прошлого раунда. */
   function buildRound() {
     var d = D();
     var pool = [], i;
@@ -4307,6 +4495,15 @@ window.I18N.zh = {
     });
   }
 
+  function appendAnswerMark(button, correct) {
+    var mark = document.createElement("span");
+    mark.className = "answer-mark" + (correct ? "" : " wrong-mark");
+    mark.setAttribute("aria-hidden", "true");
+    mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+      (correct ? '<path d="m5 12 4.5 4.5L19 7"/>' : '<path d="m7 7 10 10M17 7 7 17"/>') + '</svg>';
+    button.append(mark);
+  }
+
   function answer(pos, btn, focusNext) {
     if (answered) return;
     var d = D();
@@ -4319,25 +4516,22 @@ window.I18N.zh = {
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].disabled = true;
       if (i === right) {
-        buttons[i].classList.add("correct", "pop");
-        var mark = document.createElement("span");
-        mark.className = "answer-mark";
-        mark.setAttribute("aria-hidden", "true");
-        mark.textContent = "✓";
-        buttons[i].append(mark);
+        buttons[i].classList.add("correct");
+        appendAnswerMark(buttons[i], true);
+        if (focusNext !== false && !reduceMotion) {
+          buttons[i].classList.add(pos === right ? "correct-hit" : "correct-reveal");
+        }
       }
     }
     if (pos === right) {
       score++;
-      if (focusNext !== false && !reduceMotion) btn.classList.add("correct-hit");
     } else {
-      btn.classList.add("wrong", "shake");
-      btn.addEventListener("animationend", function stopShake() {
-        btn.classList.remove("shake");
-        btn.removeEventListener("animationend", stopShake);
-      });
+      btn.classList.add("wrong");
+      appendAnswerMark(btn, false);
+      if (focusNext !== false && !reduceMotion) btn.classList.add("wrong-hit");
     }
-    document.getElementById("quizStatus").textContent = pos === right ? d.ui.correct : d.ui.incorrect;
+    document.getElementById("quizStatus").textContent = pos === right ? d.ui.correct :
+      d.ui.incorrect + " " + d.ui.correct + " " + q.options[q.a];
     quizExplain.textContent = q.explain;
     quizExplain.classList.add("show");
     quizNext.classList.add("show");
@@ -4748,7 +4942,7 @@ window.I18N.zh = {
     swatch.className = "sw " + palette.sw;
     swatch.setAttribute("aria-hidden", "true");
     tick.className = "tick";
-    tick.textContent = "✓";
+    tick.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>';
     swatch.append(tick);
     label.append(input, swatch);
     settingsPalette.append(label);

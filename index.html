@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<!-- История развития искусственного интеллекта · version 43 (облегчённые портреты учёных) (18.12.2026) -->
+<!-- История развития искусственного интеллекта · version 44 (тема по настройкам системы) (19.12.2026) -->
 <html lang="ru" data-color-mode="light" data-theme="red">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f7f7f9">
 <script>
+var systemColorScheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+document.documentElement.dataset.colorMode = systemColorScheme && systemColorScheme.matches ? "dark" : "light";
 try {
   var savedPalette = localStorage.getItem("site-theme");
   if (["red", "purple", "synthora", "orange", "green", "mono"].includes(savedPalette)) {
     document.documentElement.setAttribute("data-theme", savedPalette);
   }
-  var savedMode = localStorage.getItem("site-color-mode");
-  if (savedMode === "light" || savedMode === "dark") document.documentElement.setAttribute("data-color-mode", savedMode);
 } catch (e) {}
 </script>
 <title>История развития искусственного интеллекта — интерактивный учебный сайт</title>
@@ -4809,7 +4809,6 @@ window.I18N.zh = {
         break;
       case "color-mode":
         colorMode = choice.value;
-        try { localStorage.setItem("site-color-mode", colorMode); } catch (e) {}
         revealAppearance();
         break;
     }
@@ -5214,6 +5213,18 @@ window.I18N.zh = {
   syncSettings();
   measureSections();
   updateActiveLink();
+
+  function followSystemColorScheme(event) {
+    var next = event.matches ? "dark" : "light";
+    if (colorMode === next) return;
+    colorMode = next;
+    syncSettings();
+    revealAppearance();
+  }
+  if (systemColorScheme) {
+    if (systemColorScheme.addEventListener) systemColorScheme.addEventListener("change", followSystemColorScheme);
+    else if (systemColorScheme.addListener) systemColorScheme.addListener(followSystemColorScheme);
+  }
 })();
 
 </script>
